@@ -1,7 +1,27 @@
 cmake_minimum_required(VERSION 3.15)
-project(gt9271_driver VERSION 1.0.0 LANGUAGES C)
 
-# 1. Strict Compiler Flags (The "Catching Errors" part)
+find_package(Git REQUIRED)
+
+execute_process(
+    COMMAND git describe --tags --always
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    OUTPUT_VARIABLE GIT_VERSION
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+
+if(NOT GIT_VERSION)
+    set(GIT_VERSION "N/A")
+endif() 
+
+project(gt9271_driver LANGUAGES C)
+
+configure_file(
+    ${CMAKE_SOURCE_DIR}/include/gt9271/version.h.in
+    ${CMAKE_BINARY_DIR}/gt9271/version.h
+    @ONLY
+)
+
+# 1. Strict Compiler Flags 
 # -Wall -Wextra: Enable almost all warnings
 # -Wpedantic: Ensure strict ISO C compliance
 # -Wshadow: Warn if a variable shadows another
@@ -23,12 +43,13 @@ add_library(gt9271 STATIC
 
 # 3. Include Directories
 # PUBLIC means anyone who links to this library also gets these include paths
+include_directories(${CMAKE_BINARY_DIR}/generated)
 target_include_directories(gt9271 
-    PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/include
-    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src
+    SYSTEM PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/include
+    SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
-# 4. Embedded Specifics (Optional but recommended)
+# 4. Embedded Specifics 
 # This prevents the compiler from assuming a standard OS environment exists
 set_target_properties(gt9271 PROPERTIES 
     C_STANDARD 11 

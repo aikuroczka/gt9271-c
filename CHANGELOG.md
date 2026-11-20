@@ -1,3 +1,9 @@
+## 0.2.0 (2026-11-20)
+
+### Fix
+
+- **core**: coorected comparision between signed and unsigned int in touch logic
+
 ## 0.1.0 (2026-11-20)
 
 ### Feat

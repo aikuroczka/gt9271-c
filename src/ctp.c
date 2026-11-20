@@ -264,6 +264,7 @@ ctp_error_t ctp_exit_sleep(const ctp_device_t* const ctp) {
   }
 
   hal_wake_from_sleep(ctp->config->plat);
+  ctp->config->plat->delay_usec(58000);
   return CTP_ERROR_NONE;
 }
 
