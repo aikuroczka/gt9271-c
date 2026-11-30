@@ -34,12 +34,14 @@
  * @brief Driver error codes for precise failure diagnosis.
  */
 typedef enum ctp_error_t {
-  CTP_ERROR_NONE = 0,         ///< Operation completed successfully
-  CTP_ERROR_HANDLER_IS_NULL,  ///< Device context pointer is NULL
-  CTP_ERROR_CONFIG_IS_NULL,   ///< Device config pointer is NULL
-  CTP_ERROR_PLAT_IS_NULL,     ///< Platform interface pointer is NULL
-  CTP_ERROR_NULL_PTR,         ///< A required data buffer pointer is NULL
-  CTP_ERROR_NOT_INITIALIZED,  ///< Function called before ctp_initialize()
+  CTP_ERROR_NONE = 0,          ///< Operation completed successfully
+  CTP_ERROR_HANDLER_IS_NULL,   ///< Device context pointer is NULL
+  CTP_ERROR_CONFIG_IS_NULL,    ///< Device config pointer is NULL
+  CTP_ERROR_PLAT_IS_NULL,      ///< Platform interface pointer is NULL
+  CTP_ERROR_PLAT_FUNCTS_NULL,  ///< Platform contains functions that are NULL
+  CTP_ERROR_PLAT_PINS_NOT_UNIQUE,  ///< Platform pins are equal to each other
+  CTP_ERROR_NULL_PTR,              ///< A required data buffer pointer is NULL
+  CTP_ERROR_NOT_INITIALIZED,       ///< Function called before ctp_initialize()
   CTP_ERROR_ATTEMPT_WRITE_READ_ONLY_REG,  ///< Attempted to write to a read-only
                                           ///< register
   CTP_ERROR_ATTEMPT_READ_WRITE_ONLY_REG,  ///< Attempted to read from a

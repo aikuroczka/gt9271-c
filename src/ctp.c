@@ -49,6 +49,21 @@ static inline ctp_error_t validate_context(const ctp_device_t* const ctp) {
   return CTP_ERROR_NONE;
 }
 
+static inline ctp_error_t validate_plat(
+    const ctp_platform_interface_t* const plat) {
+  if ((plat->gpio_set_input == NULL) || (plat->gpio_set_output == NULL) ||
+      (plat->i2c_write == NULL) || (plat->i2c_read == NULL) ||
+      (plat->gpio_write == NULL) || (plat->gpio_read == NULL) ||
+      (plat->delay_usec == NULL)) {
+    return CTP_ERROR_PLAT_FUNCTS_NULL;
+  }
+  if (plat->pin_int == plat->pin_reset) {
+    return CTP_ERROR_PLAT_PINS_NOT_UNIQUE;
+  }
+
+  return CTP_ERROR_NONE;
+}
+
 ctp_error_t ctp_get_firmware_version(const ctp_device_t* const ctp,
                                      uint16_t* const firmware_version) {
   ctp_error_t err = validate_context(ctp);
@@ -293,10 +308,13 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
   if (config->plat == NULL) {
     return CTP_ERROR_PLAT_IS_NULL;
   }
+  ctp_error_t err = validate_plat(config->plat);
+  if (err != CTP_ERROR_NONE) {
+    return err;
+  }
 
   ctp->config = config;
-  ctp_error_t err =
-      ctp_set_number_of_touch_points(ctp, config->default_max_touch_points);
+  err = ctp_set_number_of_touch_points(ctp, config->default_max_touch_points);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
