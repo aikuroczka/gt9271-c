@@ -34,7 +34,7 @@
  *
  * @warning Modifying this array without referring to the GT9271 register map
  * may result in reduced touch accuracy, increased ghost touches, or complete
- * device failure. Many of the valaues are reserved such that adjustments would
+ * device failure. Many of the values are reserved such that adjustments would
  * have unknown consequences. If adjusting for a different panel, ensure the
  * checksum at the end of the block is updated accordingly.
  */
