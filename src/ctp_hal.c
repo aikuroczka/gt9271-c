@@ -36,6 +36,8 @@
 
 /* Configuration verification constants */
 #define CTP_CONFIG_RAW_CHECK_BYTE_COUNT (8U)
+#define CTP_CONFIG_VERSION_BYTE_DEFAULT \
+  (0x41U)  ///< if config is applied, the first byte will be set to this value
 
 /** @brief Mask to extract the least significant byte from a 16-bit word. */
 #define CTP_LSB_MASK 0xFFU
@@ -237,7 +239,11 @@ ctp_error_t verify_config_data_chunk(const ctp_device_t* const ctp) {
     return err;
   }
 
-  for (uint_least8_t i = 0; i < CTP_CONFIG_RAW_CHECK_BYTE_COUNT; i++) {
+  if (config_read_data[0] != CTP_CONFIG_VERSION_BYTE_DEFAULT) {
+    return CTP_ERROR_CONFIG_NOT_APPLIED;
+  }
+
+  for (uint_least8_t i = 1; i < CTP_CONFIG_RAW_CHECK_BYTE_COUNT; i++) {
     if (config_read_data[i] != ctp->config->config_array[i]) {
       return CTP_ERROR_CONFIG_RAW_CHECK_FAIL;
     }
