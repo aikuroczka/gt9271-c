@@ -175,10 +175,6 @@ CONFIGURATION & STATUS
 /**
  * @brief Sets the maximum number of touch points to be tracked by the driver.
  *
- * By limiting the number of tracked points, the user can reduce the processing
- * overhead in ctp_check_for_change(). For example, setting this to 2 for a
- * simple button-like interface instead of the hardware maximum of 10.
- *
  * @param[in] ctp Pointer to device handler.
  * @param[in] touch_point_count Number of points to track (Range: 1 to
  * CTP_MAX_TOUCH_POINTS).
