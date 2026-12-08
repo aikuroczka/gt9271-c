@@ -136,18 +136,24 @@ ctp_error_t i2c_write_reg(const ctp_device_t* const ctp, const uint16_t reg,
 }
 
 bool has_isr_event(const ctp_device_t* const ctp) {
-  if ((ctp == NULL) || (ctp->config->isr_counter == NULL)) {
+  if ((ctp == NULL) || (ctp->config == NULL) ||
+      (ctp->config->isr_counter == NULL)) {
     return false;
   }
-  const uint_least16_t current = *(ctp->config->isr_counter);
-  return (current == ctp->last_isr_count);
+  const uint_least8_t current = *(ctp->config->isr_counter);
+  if (current == ctp->last_isr_count) {
+    return false;
+  }
+  return true;
 }
 
 void clear_isr_flag(ctp_device_t* const ctp) {
-  if ((ctp == NULL) || (ctp->config->isr_counter == NULL)) {
+  if ((ctp == NULL) || (ctp->config == NULL) ||
+      (ctp->config->isr_counter == NULL)) {
     return;
   }
-  ctp->last_isr_count = *(ctp->config->isr_counter);
+  const uint_least8_t counter = *(ctp->config->isr_counter);
+  ctp->last_isr_count = counter;
 }
 
 bool has_isr_event_occurred(ctp_device_t* const ctp) {
