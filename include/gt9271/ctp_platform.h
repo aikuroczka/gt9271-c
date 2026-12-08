@@ -48,7 +48,8 @@ typedef void (*ctp_gpio_config_output_t)(const uint16_t pin);
  * them.
  *
  * The implementation must send the reg_buf, then immediately send the data_buf
- * before issuing the I2C STOP condition.
+ * before issuing the I2C STOP condition. There is no STOP-START or REPEATED
+ * START between the two data sends.
  *
  * @param[in] addr The 7-bit I2C slave address.
  * @param[in] reg_buf Buffer containing the register address(es).
@@ -67,8 +68,14 @@ typedef bool (*ctp_i2c_write_t)(const uint_least8_t addr,
  * @brief I2C Read: Sends a header (reg address) as write function and then
  * performes a read for the defined length
  *
- * The implementation must send the tx_reg_buf, issue a STOP, issue a new
- * START READ and then clock in rx_len bytes of data from the slave.
+ * The implementation should consist of the following:
+ * START -> ADDR + W -> send reg_bug_len bytes from TX_REG_BUF -> REPEAT START
+ * -> ADDR + R -> read rx_len bytes into data_buf -> STOP
+ *
+ * There is an inconsistency in the documentation in which it shows a STOP then
+ * START between write and read in the image but says REPEAT START in the text.
+ * It has been confirmed that both work. Repeat start will be considered the
+ * expected standard.
  *
  * @param[in] addr The 7-bit I2C slave address.
  * @param[in] tx_reg_buf Buffer containing the register address(es) to read
