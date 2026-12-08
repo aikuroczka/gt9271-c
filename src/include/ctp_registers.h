@@ -83,16 +83,14 @@
 
 /* --- Status Register Bitmasks (CTP_REG_STATUS) --- */
 /** @brief Data Ready Flag: 1 = New touch data available, 0 = No change. */
-#define CTP_STATUS_DATA_FLAG (0x80U)
+#define CTP_STATUS_DATA_FLAG (1U << 7)
 /** @brief Large Area Detection: 1 = Large area touch detected. */
-#define CTP_STATUS_LARGE_DETECT (0x40U)
+#define CTP_STATUS_LARGE_DETECT (1U << 6)
 /** @brief Key Event Flag: 1 = A configured touch key was pressed. */
-#define CTP_STATUS_HAVE_KEY (0x10U)
+#define CTP_STATUS_HAVE_KEY (1U << 4)
 /** @brief Touch Count Mask: Extracts the number of active touch points (0-10).
  */
 #define CTP_STATUS_TOUCH_MASK (0x0FU)
-/** @brief Key Status Mask: Extracts the state of configured touch keys. */
-#define CTP_STATUS_KEY_MASK (0x70U)
 
 /** @brief Value written to CTP_REG_STATUS to clear the data ready flag. */
 #define CTP_STATUS_REG_CLEAR (0x00U)
