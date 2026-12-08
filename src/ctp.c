@@ -179,8 +179,41 @@ ctp_error_t ctp_esd_refresh(const ctp_device_t* const ctp) {
   return CTP_ERROR_NONE;
 }
 
+static void ctp_clear_touch_event(ctp_touch_t* const touch) {
+  if (touch == NULL) {
+    return;
+  }
+  if (touch->event == CTP_EVENT_RELEASE) {
+    ctp_clear_touch(touch);
+  } else {
+    touch->event = CTP_EVENT_NONE;
+  }
+}
+
+ctp_error_t ctp_clear_all_events(ctp_device_t* const ctp) {
+  ctp_error_t err = validate_context(ctp);
+  if (err != CTP_ERROR_NONE) {
+    return err;
+  }
+
+  for (uint_least8_t i = 0; i < CTP_MAX_TOUCH_POINTS; i++) {
+    ctp_clear_touch_event(&ctp->touch_list.touch[i]);
+  }
+
+  ctp->event_iterator_idx = 0;
+  ctp->are_events_pending = false;
+
+  return CTP_ERROR_NONE;
+}
+
 bool ctp_get_next_event(ctp_device_t* const ctp, ctp_touch_t* const pt) {
-  if (ctp == NULL || pt == NULL) return false;
+  ctp_error_t err = validate_context(ctp);
+  if (err != CTP_ERROR_NONE) {
+    return false;
+  }
+  if (pt == NULL) {
+    return CTP_ERROR_NULL_PTR;
+  }
 
   // Loop through the touch list starting from the last saved index
   for (uint_least8_t i = ctp->event_iterator_idx; i < CTP_MAX_TOUCH_POINTS;
@@ -192,7 +225,7 @@ bool ctp_get_next_event(ctp_device_t* const ctp, ctp_touch_t* const pt) {
       pt->event = slot->event;
       pt->is_touched = slot->is_touched;
 
-      slot->event = CTP_EVENT_NONE;
+      ctp_clear_touch_event(slot);
 
       ctp->event_iterator_idx = i + 1;
       return true;
@@ -201,6 +234,7 @@ bool ctp_get_next_event(ctp_device_t* const ctp, ctp_touch_t* const pt) {
 
   // Reset iterator for the next polling cycle
   ctp->event_iterator_idx = 0;
+  ctp->are_events_pending = false;
   return false;
 }
 
@@ -214,16 +248,9 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
     return CTP_ERROR_NULL_PTR;
   }
   *has_change_occurred = false;
-  ctp->event_iterator_idx =
-      0;  // must clear iterator for next ctp_get_next_event call
 
-  // clear all previous events
-  for (uint_least8_t i = 0; i < CTP_MAX_TOUCH_POINTS; i++) {
-    if (ctp->touch_list.touch[i].event == CTP_EVENT_RELEASE) {
-      ctp_clear_touch(&ctp->touch_list.touch[i]);
-    } else {
-      ctp->touch_list.touch[i].event = CTP_EVENT_NONE;
-    }
+  if (ctp->are_events_pending) {
+    return CTP_ERROR_EVENTS_PENDING;
   }
 
   if (has_isr_event_occurred(ctp) == false) {
@@ -292,6 +319,8 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
       *has_change_occurred = true;
     }
   }
+
+  ctp->are_events_pending = *has_change_occurred;
 
   return CTP_ERROR_NONE;
 }
@@ -379,5 +408,6 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
   ctp->is_asleep = false;
   ctp->is_initialized = true;
   ctp->event_iterator_idx = 0;
+  ctp->are_events_pending = false;
   return CTP_ERROR_NONE;
 }

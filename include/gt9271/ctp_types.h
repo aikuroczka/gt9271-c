@@ -82,7 +82,7 @@ typedef struct ctp_touch_t {
   uint16_t size;      ///< Touch area size (used for noise filtering)
   uint_least8_t track_id;  ///< Unique hardware ID assigned to this touch point
   bool is_touched;         ///< Current state: true if finger is present, false
-                      ///< otherwise
+                           ///< otherwise
 } ctp_touch_t;
 
 /**
@@ -121,6 +121,8 @@ typedef struct ctp_device_t {
   bool is_initialized;  ///< True if ctp_initialize() completed successfully
 bool is_asleep;  ///< True if @ref ctp_enter_sleep() was called and awaiting
                    ///< @ref ctp_exit_sleep() or another initialize
+  bool are_events_pending;  ///< true if there are still events pending read via
+                            ///< @ref ctp_get_next_event
   uint_least8_t i2c_addr;            ///< Active 7-bit I2C address
   uint_least8_t max_touch_points;    ///< Current active touch point limit
   uint_least8_t event_iterator_idx;  ///< Tracks the next touch point to yield

@@ -97,6 +97,17 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
 bool ctp_get_next_event(ctp_device_t* const ctp, ctp_touch_t* const pt);
 
 /**
+ * @brief Discards pending touch events without affecting state machine.
+ *
+ * Use this function when you need to discard events without resetting the
+ * touch tracking state.
+ *
+ * @param[in,out] ctp Pointer to device handler.
+ * @return CTP_ERROR_NONE on success, or a specific error code on failure.
+ */
+ctp_error_t ctp_clear_all_events(ctp_device_t* const ctp);
+
+/**
  * @brief Refreshes the ESD protection mechanism on the device.
  *
  * The GT9271 includes an ESD (electrostatic discharge) protection mechanism
