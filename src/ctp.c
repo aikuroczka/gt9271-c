@@ -375,6 +375,9 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
   }
 
   ctp_clear_touch_event_list(&ctp->touch_list);
+  clear_isr_flag(ctp);
+  ctp->is_asleep = false;
   ctp->is_initialized = true;
+  ctp->event_iterator_idx = 0;
   return CTP_ERROR_NONE;
 }
