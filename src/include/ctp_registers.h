@@ -37,6 +37,10 @@
 /** @brief Command to enter sleep mode / turn off screen. */
 #define CTP_COMMAND_OFF_SCREEN (0x05U)
 
+/** @brief Value required to intermittently be written to and read from
+ * CTP_REG_ESD_CHECK */
+#define CTP_ESD_CHECK_VALUE (0xAAU)
+
 /* ==========================================================================
    CONFIGURATION BLOCK
    ========================================================================== */

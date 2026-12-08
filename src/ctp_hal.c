@@ -82,6 +82,9 @@ static inline bool is_register_writable(const uint16_t reg) {
  * @brief Validates if a register is readable to prevent I2C bus hangs.
  */
 static inline bool is_register_readable(const uint16_t reg) {
+  if (reg == CTP_REG_ESD_CHECK) {
+    return true;
+  }
   if ((reg >= CTP_REG_PRODUCT_ID) && (reg <= CTP_REG_KEY_VALUE)) {
     return true;
   }

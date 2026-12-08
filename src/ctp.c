@@ -156,6 +156,30 @@ uint_least8_t ctp_get_touch_count(const ctp_device_t* const ctp) {
   return ctp->touch_list.count;
 }
 
+ctp_error_t ctp_esd_refresh(const ctp_device_t* const ctp) {
+  ctp_error_t err = validate_context(ctp);
+  if (err != CTP_ERROR_NONE) {
+    return err;
+  }
+
+  uint_least8_t write_value = CTP_ESD_CHECK_VALUE;
+  err = i2c_write_reg(ctp, CTP_REG_ESD_CHECK, &write_value, 1);
+  if (err != CTP_ERROR_NONE) {
+    return err;
+  }
+  uint_least8_t read_value = 0;
+  err = i2c_read_reg(ctp, CTP_REG_ESD_CHECK, &read_value, 1);
+  if (err != CTP_ERROR_NONE) {
+    return err;
+  }
+
+  if (write_value != read_value) {
+    return CTP_ERROR_ESD_CHECK_FAIL;
+  }
+
+  return CTP_ERROR_NONE;
+}
+
 bool ctp_get_next_event(ctp_device_t* const ctp, ctp_touch_t* const pt) {
   if (ctp == NULL || pt == NULL) return false;
 

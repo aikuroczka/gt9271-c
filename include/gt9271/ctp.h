@@ -96,6 +96,31 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
  */
 bool ctp_get_next_event(ctp_device_t* const ctp, ctp_touch_t* const pt);
 
+/**
+ * @brief Refreshes the ESD protection mechanism on the device.
+ *
+ * The GT9271 includes an ESD (electrostatic discharge) protection mechanism
+ * that must be periodically refreshed by the host to maintain its
+ * effectiveness. This function writes the required check value to the ESD check
+ * register and reads it back to verify the operation succeeded.
+ *
+ * @details Per datasheet §6.2a, the ESD check register is cleared at
+ * initialization and must be written periodically by the driver. Although the
+ * datasheet places this register in the "Write Only" section, hardware testing
+ * confirms that readback is functional and returns the written value. This
+ * function performs both the write and the verification read.
+ *
+ * @note The datasheet does not specify a required refresh interval. It likely
+ * will vary depending on your environment's ESD exposure. Call this function
+ * from your main loop or a periodic timer task.
+ *
+ * @param[in] ctp Pointer to device handler.
+ * @return CTP_ERROR_NONE on success, or a specific error code on failure.
+ *         Returns CTP_ERROR_ESD_CHECK_FAIL if the readback value does not match
+ *         the written value, indicating a communication error or device fault.
+ */
+ctp_error_t ctp_esd_refresh(const ctp_device_t* const ctp);
+
 /* ==========================================================================
    DEVICE INFORMATION (Read-Only)
    ========================================================================== */
