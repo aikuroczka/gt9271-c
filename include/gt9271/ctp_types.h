@@ -77,13 +77,13 @@ typedef enum ctp_event_t {
  * @brief Individual touch point data.
  */
 typedef struct ctp_touch_t {
-  uint16_t track_id;  ///< Unique hardware ID assigned to this touch point
+  ctp_event_t event;  ///< The transition event detected in the current cycle
   uint16_t x;         ///< X coordinate in pixels
   uint16_t y;         ///< Y coordinate in pixels
   uint16_t size;      ///< Touch area size (used for noise filtering)
-  bool is_touched;    ///< Current state: true if finger is present, false
+  uint_least8_t track_id;  ///< Unique hardware ID assigned to this touch point
+  bool is_touched;         ///< Current state: true if finger is present, false
                       ///< otherwise
-  ctp_event_t event;  ///< The transition event detected in the current cycle
 } ctp_touch_t;
 
 /**
