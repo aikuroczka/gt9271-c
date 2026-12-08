@@ -100,25 +100,24 @@ ctp_error_t ctp_get_y_cord_resolution(const ctp_device_t* const ctp,
 }
 
 ctp_error_t ctp_get_product_id(const ctp_device_t* const ctp,
-                               uint32_t* const product_id) {
+                               uint_least8_t* const product_id_buf,
+                               uint_least8_t product_id_buf_len) {
   ctp_error_t err = validate_context(ctp);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
-  if (product_id == NULL) {
+  if (product_id_buf == NULL) {
     return CTP_ERROR_NULL_PTR;
   }
-  uint_least8_t bytes_lsb_first[CTP_REG_PRODUCT_ID_SIZE] = {0};
+  if (product_id_buf_len < CTP_REG_PRODUCT_ID_SIZE) {
+    return CTP_ERROR_BUF_LEN_TOO_SMALL;
+  }
 
-  err = i2c_read_reg(ctp, CTP_REG_PRODUCT_ID, bytes_lsb_first,
+  // product ID is in ASCII format so must use a buffer over uint32_t
+  err = i2c_read_reg(ctp, CTP_REG_PRODUCT_ID, product_id_buf,
                      CTP_REG_PRODUCT_ID_SIZE);
   if (err != CTP_ERROR_NONE) {
     return err;
-  }
-
-  *product_id = 0;
-  for (uint_least8_t i = 0; i < CTP_REG_PRODUCT_ID_SIZE; i++) {
-    *product_id |= (((uint32_t)bytes_lsb_first[i]) << (i * 8));
   }
 
   return CTP_ERROR_NONE;

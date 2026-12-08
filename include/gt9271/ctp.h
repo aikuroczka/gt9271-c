@@ -125,10 +125,11 @@ ctp_error_t ctp_esd_refresh(const ctp_device_t* const ctp);
    DEVICE INFORMATION (Read-Only)
    ========================================================================== */
 
-/** @brief Reads the 32-bit unique product identification number from device
- * memory. */
+/** @brief Reads the unique product identification number from device
+ * memory. Data is in ASCII thus a buffer is used to retain format. */
 ctp_error_t ctp_get_product_id(const ctp_device_t* const ctp,
-                               uint32_t* const product_id);
+                               uint_least8_t* const product_id_buf,
+                               uint_least8_t product_id_buf_len);
 
 /** @brief Reads the 16-bit firmware version from device memory. */
 ctp_error_t ctp_get_firmware_version(const ctp_device_t* const ctp,
