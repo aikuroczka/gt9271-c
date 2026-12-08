@@ -58,9 +58,15 @@ typedef enum ctp_error_t {
                                      ///< limit
   CTP_ERROR_TOUCH_COUNT_ZERO,        ///< Touch count cannot be set to zero
   CTP_ERROR_INDEX_OOB_ATTEMPT,       ///< Index provided is out of array bounds
+  CTP_ERROR_I2C,        ///< Low-level I2C communication failure (NACK/Timeout)
+  CTP_ERROR_TIMEOUT,    ///< Hardware failed to respond within the time limit
   CTP_ERROR_IS_ASLEEP,  ///< Attempted function call before waking device
   CTP_ERROR_IS_NOT_ASLEEP,      ///< Attempted wake before putting to sleep
   CTP_ERROR_ESD_CHECK_FAIL,     ///< Written and read value to ESD reg did not
+                                ///< match
+  CTP_ERROR_BUF_LEN_TOO_SMALL,  ///< provided buffer length is insufficient
+  CTP_ERROR_EVENTS_PENDING,     ///< Attempted to perform a new check without
+                                ///< clearing the event buffer
 } ctp_error_t;
 
 /**

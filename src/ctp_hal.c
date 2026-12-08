@@ -129,7 +129,7 @@ bool ctp_hal_is_config_crc_valid(const uint_least8_t* const config_array,
 ctp_error_t i2c_read_reg(const ctp_device_t* const ctp, const uint16_t reg,
                          uint_least8_t* const data, const uint_least8_t len) {
   if (len == 0) {
-    return CTP_WARNING_LEN_IS_ZERO;
+    return CTP_ERROR_BUF_LEN_TOO_SMALL;
   }
   if (is_register_readable(reg) == false) {
     return CTP_ERROR_ATTEMPT_READ_WRITE_ONLY_REG;
@@ -151,7 +151,7 @@ ctp_error_t i2c_write_reg(const ctp_device_t* const ctp, const uint16_t reg,
                           const uint_least8_t* const data,
                           const uint_least8_t len) {
   if (len == 0) {
-    return CTP_WARNING_LEN_IS_ZERO;
+    return CTP_ERROR_BUF_LEN_TOO_SMALL;
   }
   if (is_register_writable(reg) == false) {
     return CTP_ERROR_ATTEMPT_WRITE_READ_ONLY_REG;
