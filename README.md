@@ -16,7 +16,7 @@ This project is built upon a set of strict design pillars to ensure production-g
 
 *   **Zero Dynamic Allocation:** No `malloc` or `free` is used. All memory is statically allocated at compile time, eliminating heap fragmentation and ensuring deterministic memory usage.
 *   **Immutability & Memory Safety:** Extensive use of `const` correctness and a strict avoidance of pointer arithmetic to prevent accidental state corruption and buffer overflows.
-*   **Strict Typing:** Use of fixed-width types (uint16_t, etc.) and "least" types (uint_least8_t) ensures predictable memory footprints across different CPU architectures.
+*   **Strict Typing:** Use of fixed-width types (uint16_t, etc.) and "least" types (uint_least8_t) maintains compatibility across different CPU architectures while minimizing program size for that architecture.
 *   **Hardware Agnosticism (PAL):** The driver is decoupled from the hardware via a **Platform Abstraction Layer (PAL)**. Porting to a new MCU requires only implementing a few simple callbacks for I2C and GPIO.
 *   **Event-Driven Architecture:** Instead of manual register polling, the driver implements an **Event Iterator**. Users are notified of `START`, `MOVE`, and `RELEASE` events, reducing CPU overhead and simplifying application logic.
 *   **Defensive State Management:** Validates its inputs and internal state at every API entry point to ensure resilience against undefined behavior.
