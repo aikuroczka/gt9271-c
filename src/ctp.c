@@ -262,7 +262,7 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
         (idx >= CTP_MAX_TOUCH_POINTS)) {
       continue;
     }
-ctp->touch_list.count++;
+    ctp->touch_list.count++;
 
     // make note of the track id that was read
     // this will be used later to clear released touches

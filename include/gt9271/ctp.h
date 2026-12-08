@@ -182,7 +182,7 @@ CONFIGURATION & STATUS
  * bounds.
  */
 ctp_error_t ctp_set_number_of_touch_points(ctp_device_t* const ctp,
-                                     uint_least8_t touch_point_count);
+                                           uint_least8_t touch_point_count);
 
 /**
  * @brief Returns the current limit of tracked touch points.
