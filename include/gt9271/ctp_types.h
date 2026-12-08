@@ -59,6 +59,7 @@ typedef enum ctp_error_t {
   CTP_ERROR_INDEX_OOB_ATTEMPT,       ///< Index provided is out of array bounds
   CTP_ERROR_IS_ASLEEP,  ///< Attempted function call before waking device
   CTP_ERROR_IS_NOT_ASLEEP,      ///< Attempted wake before putting to sleep
+  CTP_ERROR_ESD_CHECK_FAIL,     ///< Written and read value to ESD reg did not
 } ctp_error_t;
 
 /**
