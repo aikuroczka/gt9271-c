@@ -35,9 +35,9 @@
 /**
  * @brief Resets a single touch point to its default, inactive state.
  *
- * This function zeros out all coordinate and size data and marks the touch as
- * not active. It is used primarily during initialization or when a release
- * event is processed.
+ * This function zeros out all coordinate and size data and marks the touch
+ * as not active. It is used primarily during initialization or when a
+ * release event is processed.
  *
  * @param[out] touch Pointer to the touch point structure to be cleared.
  * @pre touch must not be NULL.
