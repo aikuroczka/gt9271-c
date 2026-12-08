@@ -20,6 +20,7 @@
  */
 
 #include <gt9271/ctp_default_config.h>
+#include <gt9271/ctp_defs.h>
 
 /**
  * @details Configuration block for 800x480 resolution.
@@ -45,3 +46,6 @@ const uint_least8_t g_ctp_default_config[] = {
 
 const uint16_t g_ctp_default_config_len =
     (uint16_t)(sizeof(g_ctp_default_config));
+
+_Static_assert(CTP_CONFIG_REQUIRED_LEN == sizeof(g_ctp_default_config),
+               "config blob length does not match GT9271 register span");

@@ -49,11 +49,10 @@
 #define CTP_REGISTER_BYTE_COUNT (2U)
 
 /** Timing constants based on GT9271 Datasheet Rev 0.0 */
-#define CTP_SLEEP_ENTER_PULSE_US (2000U)
-#define CTP_RESET_DELAY_AFTER_INT_US (1000U)
-#define CTP_HOLD_INT_DUR_US (10000U)
-#define CTP_SLEEP_WAKE_PULSE_US (5000U)
-#define CTP_WAKE_DELAY_BEFORE_USABLE_US (58000U)
+_Static_assert(
+    (CTP_REG_CONFIG_FRESH - CTP_REG_CONFIG_DATA + 1U) ==
+        CTP_CONFIG_REQUIRED_LEN,
+    "public config length constant disagrees with private register span");
 
 /**
  * @brief Assembles a 16-bit word from two bytes.
