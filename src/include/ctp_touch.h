@@ -22,6 +22,9 @@
  * event, including noise filtering (validation) and state comparison. These
  * functions are intended for internal use by the driver core and should not be
  * exposed in the public API.
+ * @note     This driver assumes the GT9271 assigns dense, zero-based track IDs
+ *  (0 .. touch_count-1) and uses them directly as slot indices. Verified
+ *  empirically against Rev.00 silicon; not guaranteed by the datasheet.
  */
 
 #ifndef CTP_TOUCH_H
