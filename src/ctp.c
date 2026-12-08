@@ -228,7 +228,7 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
     }
   }
 
-  ctp->touch_list.count = touch_point_count;
+  ctp->touch_list.count = 0;
   uint16_t touch_id_located_record = 0;
   for (uint16_t i = 0; i < touch_point_count; i++) {
     ctp_touch_t pt;
@@ -239,6 +239,7 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
         (idx >= CTP_MAX_TOUCH_POINTS)) {
       continue;
     }
+ctp->touch_list.count++;
 
     // make note of the track id that was read
     // this will be used later to clear released touches
