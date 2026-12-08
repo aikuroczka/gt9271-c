@@ -26,7 +26,10 @@
 #include "include/ctp_touch.h"
 
 #include <stddef.h>
-#include <stdlib.h>
+
+static inline uint16_t u16_abs_diff(const uint16_t a, const uint16_t b) {
+  return (a > b) ? (a - b) : (b - a);
+}
 
 void ctp_clear_touch(ctp_touch_t* const touch) {
   if (touch == NULL) {
@@ -90,14 +93,12 @@ bool is_touch_valid(const ctp_touch_t* const touch) {
 }
 
 bool are_touches_equal(const ctp_touch_t* const a, const ctp_touch_t* const b) {
-  /* We check each field explicitly to allow for easier debugging with
-   * breakpoints */
   if (a->track_id != b->track_id) {
     return false;
   }
 
-  const uint16_t diff_x = (uint16_t)(abs((int16_t)a->x - (int16_t)b->x));
-  const uint16_t diff_y = (uint16_t)(abs((int16_t)a->y - (int16_t)b->y));
+  const uint16_t diff_x = u16_abs_diff(a->x, b->x);
+  const uint16_t diff_y = u16_abs_diff(a->y, b->y);
 
   if ((diff_x > CTP_TOUCH_MOVEMENT_THRESHOLD) ||
       (diff_y > CTP_TOUCH_MOVEMENT_THRESHOLD)) {
