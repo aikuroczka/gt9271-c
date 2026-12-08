@@ -94,6 +94,38 @@ static inline bool is_register_readable(const uint16_t reg) {
   return false;
 }
 
+/**
+ * @brief Computes the GT9271 configuration checksum.
+ * @details Datasheet 6.2b: register 0x80FF holds the two's complement of the
+ * byte sum spanning 0x8047 through 0x80FE. The final byte of the blob
+ * (Config_Fresh at 0x8100) is excluded.
+ *
+ * @param[in] buf Configuration blob starting at 0x8047.
+ * @param[in] len Total blob length in bytes (must include checksum + fresh).
+ * @return Computed checksum value.
+ */
+static uint_least8_t config_compute_checksum(const uint_least8_t* const buf,
+                                             const uint_least8_t len) {
+  uint_least16_t sum = 0;
+  const uint_least8_t checksum_index = (len - 2U);
+
+  for (uint_least8_t i = 0; i < checksum_index; i++) {
+    sum += (uint_least16_t)buf[i];
+  }
+
+  const uint_least8_t partial = (uint_least8_t)(sum & 0xFFU);
+  return (uint_least8_t)((0x100U - (uint_least16_t)partial) & 0xFFU);
+}
+
+bool ctp_hal_is_config_crc_valid(const uint_least8_t* const config_array,
+                                 const uint_least8_t config_array_len) {
+  uint_least8_t crc = config_compute_checksum(config_array, config_array_len);
+  if (crc != config_array[CTP_REG_CONFIG_CRC - CTP_REG_CONFIG_DATA]) {
+    return false;
+  }
+  return true;
+}
+
 ctp_error_t i2c_read_reg(const ctp_device_t* const ctp, const uint16_t reg,
                          uint_least8_t* const data, const uint_least8_t len) {
   if (len == 0) {

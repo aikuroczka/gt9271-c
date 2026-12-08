@@ -47,6 +47,8 @@
 
 /** @brief Start address of the configuration data block. */
 #define CTP_REG_CONFIG_DATA (0x8047U)
+/** @brief Address of config array crc byte  */
+#define CTP_REG_CONFIG_CRC (0x80FFU)
 /** @brief End address of the configuration data block (Configuration Fresh
  * flag). */
 #define CTP_REG_CONFIG_FRESH (0x8100U)

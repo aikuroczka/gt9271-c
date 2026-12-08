@@ -385,6 +385,11 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
     return err;
   }
 
+  if (ctp_hal_is_config_crc_valid(config->config_array,
+                                  config->config_array_length) == false) {
+    return CTP_ERROR_CONFIG_INVALID;
+  }
+
   ctp->config = config;
   err = ctp_set_number_of_touch_points(ctp, config->default_max_touch_points);
   if (err != CTP_ERROR_NONE) {

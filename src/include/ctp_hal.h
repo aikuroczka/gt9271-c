@@ -125,6 +125,36 @@ void set_reset_state(const ctp_platform_interface_t* const plat,
 void set_i2c_address(ctp_device_t* const ctp, const bool use_alt_address);
 
 /**
+ * @brief Validates the GT9271 configuration checksum.
+ *
+ * Computes the two's complement checksum over the configuration data and
+ * compares it against the stored checksum byte. Per datasheet §6.2b, the
+ * checksum at register 0x80FF is the complement of the byte sum spanning
+ * 0x8047 through 0x80FE.
+ *
+ * @details This is a host-side validation. It verifies that a configuration
+ * blob is internally consistent before writing it to the device. It does not
+ * verify that the device accepted or stored the configuration correctly.
+ *
+ * The checksum covers indices 0 through (len - 3), excluding both the
+ * checksum byte itself (at index len - 2) and the Config_Fresh byte (at
+ * index len - 1).
+ *
+ * @param[in] config_array Pointer to the configuration blob starting at
+ *                         register 0x8047.
+ * @param[in] config_array_len Total length of the blob in bytes. Must be
+ *                             CTP_CONFIG_REQUIRED_LEN (186) for the default
+ *                             configuration.
+ * @return true if the computed checksum matches the stored checksum byte;
+ *         false otherwise.
+ *
+ * @note A false result indicates the blob is corrupted or was generated with
+ *       an incorrect checksum. Do not write an invalid blob to the device.
+ */
+bool ctp_hal_is_config_crc_valid(const uint_least8_t* const config_array,
+                                 const uint_least8_t config_array_len);
+
+/**
  * @brief Verifies that the configuration was correctly written to the device.
  * @details Reads a small chunk of the config memory and compares it against
  * the local config array to ensure communication integrity.

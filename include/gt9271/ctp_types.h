@@ -47,7 +47,8 @@ typedef enum ctp_error_t {
   CTP_ERROR_ATTEMPT_READ_WRITE_ONLY_REG,  ///< Attempted to read from a
                                           ///< write-only register
   CTP_ERROR_CONFIG_NOT_SENT,  ///< Configuration was not uploaded to the device
-  CTP_ERROR_CONFIG_INVALID,   ///< Provided config array is NULL or wrong length
+  CTP_ERROR_CONFIG_INVALID,   ///< Provided config array is NULL, wrong length,
+                              ///< or incorrect CRC
   CTP_ERROR_CONFIG_NOT_APPLIED,     ///< Entire config was not written correctly
   CTP_ERROR_CONFIG_RAW_CHECK_FAIL,  ///< Read-back verification of config failed
   CTP_ERROR_DEFS_INVALID,  ///< Internal definition mismatch (e.g., buffer size)
