@@ -77,7 +77,7 @@ bool is_touch_valid(const ctp_touch_t* const touch);
  * Used to detect movement or size changes between polling cycles. A touch is
  * considered equal only if the track ID, X coordinate, Y coordinate, and
  * touch size are all identical. X and Y will be considered the same if the
- * delta is less than @ref CTP_TOUCH_MOVEMENT_THRESHOLD
+ * delta is less than or equal to @ref CTP_TOUCH_MOVEMENT_THRESHOLD
  *
  * @param[in] a Pointer to the first touch point (usually the cached state).
  * @param[in] b Pointer to the second touch point (usually the new hardware
