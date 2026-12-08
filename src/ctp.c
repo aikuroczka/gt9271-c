@@ -273,10 +273,14 @@ ctp->touch_list.count++;
   return CTP_ERROR_NONE;
 }
 
-ctp_error_t ctp_enter_sleep(const ctp_device_t* const ctp) {
+ctp_error_t ctp_enter_sleep(ctp_device_t* const ctp) {
   ctp_error_t err = validate_context(ctp);
   if (err != CTP_ERROR_NONE) {
     return err;
+  }
+
+  if (ctp->is_asleep == true) {
+    return CTP_ERROR_IS_ASLEEP;
   }
 
   hal_prepare_for_sleep(ctp->config->plat);
@@ -284,16 +288,31 @@ ctp_error_t ctp_enter_sleep(const ctp_device_t* const ctp) {
   err = i2c_write_reg(ctp, CTP_REG_COMMAND, &write_data, 1);
   ctp->config->plat->gpio_set_input(ctp->config->plat->pin_int);
 
+  if (err == CTP_ERROR_NONE) {
+    ctp->is_asleep = true;
+  }
+
   return err;
 }
 
-ctp_error_t ctp_exit_sleep(const ctp_device_t* const ctp) {
+ctp_error_t ctp_exit_sleep(ctp_device_t* const ctp) {
   ctp_error_t err = validate_context(ctp);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
 
+  if (ctp->is_asleep == false) {
+    return CTP_ERROR_IS_NOT_ASLEEP;
+  }
+
   hal_wake_from_sleep(ctp->config->plat);
+
+  // clear stale states from previous session
+  ctp_clear_touch_event_list(&ctp->touch_list);
+  clear_isr_flag(ctp);
+  ctp->event_iterator_idx = 0;
+  ctp->is_asleep = false;
+
   return CTP_ERROR_NONE;
 }
 

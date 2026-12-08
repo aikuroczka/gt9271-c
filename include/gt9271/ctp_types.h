@@ -57,10 +57,8 @@ typedef enum ctp_error_t {
                                      ///< limit
   CTP_ERROR_TOUCH_COUNT_ZERO,        ///< Touch count cannot be set to zero
   CTP_ERROR_INDEX_OOB_ATTEMPT,       ///< Index provided is out of array bounds
-  CTP_ERROR_I2C,      ///< Low-level I2C communication failure (NACK/Timeout)
-  CTP_ERROR_TIMEOUT,  ///< Hardware failed to respond within the time limit
-  CTP_WARNING_LEN_IS_ZERO,  ///< Input length was zero; function exited without
-                            ///< error
+  CTP_ERROR_IS_ASLEEP,  ///< Attempted function call before waking device
+  CTP_ERROR_IS_NOT_ASLEEP,      ///< Attempted wake before putting to sleep
 } ctp_error_t;
 
 /**
@@ -116,8 +114,10 @@ typedef struct ctp_config_t {
  */
 typedef struct ctp_device_t {
   const ctp_config_t* config;  ///< Reference to the configuration used at init
-  bool is_initialized;     ///< True if ctp_initialize() completed successfully
-  uint_least8_t i2c_addr;  ///< Active 7-bit I2C address
+  bool is_initialized;  ///< True if ctp_initialize() completed successfully
+bool is_asleep;  ///< True if @ref ctp_enter_sleep() was called and awaiting
+                   ///< @ref ctp_exit_sleep() or another initialize
+  uint_least8_t i2c_addr;            ///< Active 7-bit I2C address
   uint_least8_t max_touch_points;    ///< Current active touch point limit
   uint_least8_t event_iterator_idx;  ///< Tracks the next touch point to yield
 uint_least8_t last_isr_count;      ///< tracks isr count during previous check
