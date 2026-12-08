@@ -92,7 +92,7 @@ static inline bool is_register_readable(const uint16_t reg) {
 }
 
 ctp_error_t i2c_read_reg(const ctp_device_t* const ctp, const uint16_t reg,
-                         uint_least8_t* const data, const uint16_t len) {
+                         uint_least8_t* const data, const uint_least8_t len) {
   if (len == 0) {
     return CTP_WARNING_LEN_IS_ZERO;
   }
@@ -113,7 +113,8 @@ ctp_error_t i2c_read_reg(const ctp_device_t* const ctp, const uint16_t reg,
 }
 
 ctp_error_t i2c_write_reg(const ctp_device_t* const ctp, const uint16_t reg,
-                          const uint_least8_t* const data, const uint16_t len) {
+                          const uint_least8_t* const data,
+                          const uint_least8_t len) {
   if (len == 0) {
     return CTP_WARNING_LEN_IS_ZERO;
   }

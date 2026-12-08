@@ -57,11 +57,11 @@ typedef void (*ctp_gpio_config_output_t)(const uint16_t pin);
  * @param[in] data_but_len Length of the data buffer.
  * @return true if the write was successful (ACK received); false otherwise.
  */
-typedef bool (*ctp_i2c_write_t)(const uint16_t addr,
+typedef bool (*ctp_i2c_write_t)(const uint_least8_t addr,
                                 const uint_least8_t* const reg_buf,
-                                const uint16_t reg_bug_len,
+                                const uint_least8_t reg_bug_len,
                                 const uint_least8_t* const data_buf,
-                                const uint16_t data_but_len);
+                                const uint_least8_t data_but_len);
 
 /**
  * @brief I2C Read: Sends a header (reg address) as write function and then
@@ -78,11 +78,11 @@ typedef bool (*ctp_i2c_write_t)(const uint16_t addr,
  * @param[in] rx_len Number of bytes to read.
  * @return true if the read was successful; false otherwise.
  */
-typedef bool (*ctp_i2c_read_t)(const uint16_t addr,
+typedef bool (*ctp_i2c_read_t)(const uint_least8_t addr,
                                const uint_least8_t* const tx_reg_buf,
-                               const uint16_t tx_reg_buf_len,
+                               const uint_least8_t tx_reg_buf_len,
                                uint_least8_t* const rx_buf,
-                               const uint16_t rx_len);
+                               const uint_least8_t rx_len);
 
 /**
  * @brief Function pointer type for GPIO control.

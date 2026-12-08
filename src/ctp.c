@@ -195,7 +195,7 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
       0;  // must clear iterator for next ctp_get_next_event call
 
   // clear all previous events
-  for (uint16_t i = 0; i < CTP_MAX_TOUCH_POINTS; i++) {
+  for (uint_least8_t i = 0; i < CTP_MAX_TOUCH_POINTS; i++) {
     if (ctp->touch_list.touch[i].event == CTP_EVENT_RELEASE) {
       ctp_clear_touch(&ctp->touch_list.touch[i]);
     } else {
@@ -229,8 +229,8 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
   }
 
   ctp->touch_list.count = 0;
-  uint16_t touch_id_located_record = 0;
-  for (uint16_t i = 0; i < touch_point_count; i++) {
+  uint_least16_t touch_id_located_record = 0;
+  for (uint_least8_t i = 0; i < touch_point_count; i++) {
     ctp_touch_t pt;
     parse_data_into_touch(&pt, &ctp->rx_buf[i * CTP_BYTES_PER_TOUCH]);
 
@@ -260,7 +260,7 @@ ctp->touch_list.count++;
     }
   }
 
-  for (uint16_t i = 0; i < CTP_MAX_TOUCH_POINTS; i++) {
+  for (uint_least8_t i = 0; i < CTP_MAX_TOUCH_POINTS; i++) {
     ctp_touch_t* const slot = &ctp->touch_list.touch[i];
     // If the ID was not found in the current hardware record, it's a release
     if ((slot->is_touched) && ((touch_id_located_record & (1UL << i)) == 0)) {

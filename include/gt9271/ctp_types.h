@@ -100,6 +100,9 @@ typedef struct ctp_config_t {
   const ctp_platform_interface_t* const
       plat;  ///< Pointer to the PAL implementation
   const uint_least8_t* const
+      config_array;  ///< Pointer to manufacturer config blob
+  const uint_least8_t
+      config_array_length;  ///< Length of the config array in bytes
   volatile uint_least8_t* const
       isr_counter;  ///< Pointer to external ISR counter
   const uint_least8_t

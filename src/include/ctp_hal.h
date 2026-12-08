@@ -41,7 +41,7 @@
  * @return CTP_ERROR_NONE on success, otherwise error code
  */
 ctp_error_t i2c_read_reg(const ctp_device_t* const ctp, const uint16_t reg,
-                         uint_least8_t* const data, const uint16_t len);
+                         uint_least8_t* const data, const uint_least8_t len);
 
 /**
  * @brief Writes a block of data to a specific device register.
@@ -55,7 +55,8 @@ ctp_error_t i2c_read_reg(const ctp_device_t* const ctp, const uint16_t reg,
  * @return CTP_ERROR_NONE on success, otherwise error code
  */
 ctp_error_t i2c_write_reg(const ctp_device_t* const ctp, const uint16_t reg,
-                          const uint_least8_t* const data, const uint16_t len);
+                          const uint_least8_t* const data,
+                          const uint_least8_t len);
 
 /**
  * @brief Checks if the ISR flag is currently set.
