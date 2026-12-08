@@ -132,22 +132,23 @@ ctp_error_t i2c_write_reg(const ctp_device_t* const ctp, const uint16_t reg,
 }
 
 bool has_isr_event(const ctp_device_t* const ctp) {
-  if ((ctp == NULL) || (ctp->config->isr_flag == NULL)) {
+  if ((ctp == NULL) || (ctp->config->isr_counter == NULL)) {
     return false;
   }
-  return *(ctp->config->isr_flag);
+  const uint_least16_t current = *(ctp->config->isr_counter);
+  return (current == ctp->last_isr_count);
 }
 
 void clear_isr_flag(ctp_device_t* const ctp) {
-  if ((ctp == NULL) || (ctp->config->isr_flag == NULL)) {
+  if ((ctp == NULL) || (ctp->config->isr_counter == NULL)) {
     return;
   }
-  *(ctp->config->isr_flag) = false;
+  ctp->last_isr_count = *(ctp->config->isr_counter);
 }
 
 bool has_isr_event_occurred(ctp_device_t* const ctp) {
   // if ISR flag is not configured, we default to polling mode
-  if (ctp->config->isr_flag == NULL) {
+  if (ctp->config->isr_counter == NULL) {
     return true;
   }
 

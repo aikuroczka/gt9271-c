@@ -102,9 +102,8 @@ typedef struct ctp_config_t {
   const ctp_platform_interface_t* const
       plat;  ///< Pointer to the PAL implementation
   const uint_least8_t* const
-      config_array;                    ///< Pointer to manufacturer config blob
-  const uint16_t config_array_length;  ///< Length of the config array in bytes
-  volatile bool* const isr_flag;       ///< Pointer to external ISR trigger flag
+  volatile uint_least8_t* const
+      isr_counter;  ///< Pointer to external ISR counter
   const uint_least8_t
       default_max_touch_points;  ///< Initial touch point limit (1-10)
   bool use_alt_i2c_addr;         ///< true = 0x14, false = 0x5D
@@ -121,6 +120,7 @@ typedef struct ctp_device_t {
   uint_least8_t i2c_addr;  ///< Active 7-bit I2C address
   uint_least8_t max_touch_points;    ///< Current active touch point limit
   uint_least8_t event_iterator_idx;  ///< Tracks the next touch point to yield
+uint_least8_t last_isr_count;      ///< tracks isr count during previous check
   ctp_touch_list_t touch_list;       ///< Cached touch data and events
   uint_least8_t
       rx_buf[CTP_MAX_TOUCH_DATA_BYTES];  ///< Internal buffer for I2C reads
