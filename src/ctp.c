@@ -168,6 +168,7 @@ bool ctp_get_next_event(ctp_device_t* const ctp, ctp_touch_t* const pt) {
     if (slot->event != CTP_EVENT_NONE) {
       copy_touch(pt, slot);
       pt->event = slot->event;
+      pt->is_touched = slot->is_touched;
 
       slot->event = CTP_EVENT_NONE;
 
