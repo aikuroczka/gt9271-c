@@ -15,7 +15,7 @@
  */
 
 /**
- * @file ctp_Version.h
+ * @file ctp_version.h
  * @brief Automatically updated record of current driver version
  */
 
