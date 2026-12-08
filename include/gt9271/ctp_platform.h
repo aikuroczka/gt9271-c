@@ -92,13 +92,6 @@ typedef bool (*ctp_i2c_read_t)(const uint16_t addr,
 typedef void (*ctp_gpio_write_t)(const uint16_t pin, const bool state);
 
 /**
- * @brief Function pointer type for GPIO reading.
- * @param[in] pin Pin identifier (platform-specific).
- * @return Current logical state of the pin (true = HIGH, false = LOW).
- */
-typedef bool (*ctp_gpio_read_t)(const uint16_t pin);
-
-/**
  * @brief Function pointer type for microseconds delays.
  * @param[in] usec Delay duration in microseconds.
  */
@@ -117,7 +110,6 @@ typedef struct ctp_platform_interface_t {
   const ctp_i2c_write_t i2c_write;
   const ctp_i2c_read_t i2c_read;
   const ctp_gpio_write_t gpio_write;
-  const ctp_gpio_read_t gpio_read;
   const ctp_delay_usec_t delay_usec;
 
   /** @brief Reset pin identifier. Must be capable of outputting HIGH/LOW.

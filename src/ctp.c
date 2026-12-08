@@ -53,8 +53,7 @@ static inline ctp_error_t validate_plat(
     const ctp_platform_interface_t* const plat) {
   if ((plat->gpio_set_input == NULL) || (plat->gpio_set_output == NULL) ||
       (plat->i2c_write == NULL) || (plat->i2c_read == NULL) ||
-      (plat->gpio_write == NULL) || (plat->gpio_read == NULL) ||
-      (plat->delay_usec == NULL)) {
+      (plat->gpio_write == NULL) || (plat->delay_usec == NULL)) {
     return CTP_ERROR_PLAT_FUNCTS_NULL;
   }
   if (plat->pin_int == plat->pin_reset) {
