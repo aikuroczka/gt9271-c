@@ -159,7 +159,7 @@ CONFIGURATION & STATUS
  * @return CTP_ERROR_NONE on success, or an error code if the count is out of
  * bounds.
  */
-ctp_error_t ctp_set_max_touch_points(ctp_device_t* const ctp,
+ctp_error_t ctp_set_number_of_touch_points(ctp_device_t* const ctp,
                                      uint_least8_t touch_point_count);
 
 /**
@@ -167,7 +167,7 @@ ctp_error_t ctp_set_max_touch_points(ctp_device_t* const ctp,
  * @param[in] ctp Pointer to device handler.
  * @return The maximum number of touch points currently configured for tracking.
  */
-uint_least8_t ctp_get_max_touch_points(const ctp_device_t* const ctp);
+uint_least8_t ctp_get_set_number_of_touch_points(const ctp_device_t* const ctp);
 
 /**
  * @brief Returns the number of active touches currently detected on the screen.
