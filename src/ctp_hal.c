@@ -342,7 +342,6 @@ ctp_error_t verify_config_data_chunk(const ctp_device_t* const ctp) {
 }
 
 ctp_error_t ctp_send_config(const ctp_device_t* const ctp) {
-  /* Upload the full configuration block to the device */
   ctp_error_t err =
       i2c_write_reg(ctp, CTP_REG_CONFIG_DATA, ctp->config->config_array,
                     ctp->config->config_array_length);
@@ -352,7 +351,6 @@ ctp_error_t ctp_send_config(const ctp_device_t* const ctp) {
 
 void parse_data_into_touch(ctp_touch_t* const touch,
                            const uint_least8_t* const data) {
-  /* Extract fields based on the GT9271 coordinate register layout */
   touch->track_id = data[CTP_TOUCH_DATA_TRACK_ID_OFFSET];
 
   touch->x = get_uint16_from_bytes(data[CTP_TOUCH_DATA_X_HIGH_OFFSET],
@@ -364,7 +362,6 @@ void parse_data_into_touch(ctp_touch_t* const touch,
   touch->size = get_uint16_from_bytes(data[CTP_TOUCH_DATA_SIZE_HIGH_OFFSET],
                                       data[CTP_TOUCH_DATA_SIZE_LOW_OFFSET]);
 
-  /* Initialize state flags; these are updated by the logic layer in ctp.c */
   touch->is_touched = false;
   touch->event = CTP_EVENT_NONE;
 }
