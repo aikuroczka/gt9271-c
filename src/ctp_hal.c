@@ -90,7 +90,7 @@ _Static_assert((CTP_CONFIG_READ_CHUNK_SIZE * CTP_CONFIG_READ_CHUNK_COUNT) ==
  */
 static inline uint16_t get_uint16_from_bytes(const uint_least8_t msb,
                                              const uint_least8_t lsb) {
-  return ((uint16_t)lsb) | ((uint16_t)msb << CTP_MSB_SHIFT);
+  return (uint16_t)((uint16_t)(lsb) | ((uint16_t)(msb) << CTP_MSB_SHIFT));
 }
 
 /**
