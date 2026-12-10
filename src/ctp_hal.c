@@ -54,6 +54,11 @@ _Static_assert(
         CTP_CONFIG_REQUIRED_LEN,
     "public config length constant disagrees with private register span");
 
+/** @brief Compile-time validation of CTP_MAX_TOUCH_POINTS bounds.
+ * @details Ensures the value is within the valid range for the GT9271.
+ */
+_Static_assert((CTP_MAX_TOUCH_POINTS >= 1U) && (CTP_MAX_TOUCH_POINTS <= 10U),
+               "CTP_MAX_TOUCH_POINTS must be between 1 and 10 (inclusive)");
 /**
  * @brief Assembles a 16-bit word from two bytes.
  * @note GT9271 uses Little-Endian format for multi-byte register data.
