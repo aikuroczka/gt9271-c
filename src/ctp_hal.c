@@ -54,6 +54,17 @@
 #define CTP_REGISTER_BYTE_COUNT (2U)
 
 /** Timing constants based on GT9271 Datasheet Rev 0.0 */
+#define CTP_T2_USEC (10000UL)  ///< time between start and set int pin
+#define CTP_T4_USEC (200UL)    ///< time between set int and reset high
+#define CTP_T5_USEC (5100UL)   ///< time between reset high and int set low
+#define CTP_T3_USEC \
+  (50100UL)  ///< time between host set INT low and release control
+#define CTP_T6_MINUS_T3_USEC \
+  (150000UL)  ///< calibration time after setting address
+#define CTP_SLEEP_ENTER_PULSE_US (2000UL)
+#define CTP_SLEEP_WAKE_PULSE_US (5000UL)
+#define CTP_WAKE_DELAY_BEFORE_USABLE_US (58000UL)
+
 _Static_assert(
     (CTP_REG_CONFIG_FRESH - CTP_REG_CONFIG_DATA + 1U) ==
         CTP_CONFIG_REQUIRED_LEN,
@@ -272,20 +283,32 @@ void set_i2c_address(ctp_device_t* const ctp, const bool use_alt_address) {
 
   /* Address Selection Sequence: Requires specific timing on RESET and INT pins
    */
+  // set reset state first to ensure no sudden state change
+  set_reset_state(plat, true);
   plat->gpio_set_output(plat->pin_reset);
   plat->gpio_set_output(plat->pin_int);
+  // T2 > 10ms
+  plat->delay_usec(CTP_T2_USEC);
 
-  set_reset_state(plat, true);
   plat->gpio_write(plat->pin_int, use_alt_address);  // HIGH = 0x14, LOW = 0x5D
 
-  plat->delay_usec(CTP_RESET_DELAY_AFTER_INT_US);
+  // T4 > 100us
+  plat->delay_usec(CTP_T4_USEC);
   set_reset_state(plat, false);
-  plat->delay_usec(CTP_HOLD_INT_DUR_US);
+
+  // T5 > 5ms
+  plat->delay_usec(CTP_T5_USEC);
+  plat->gpio_write(plat->pin_int, 0);
 
   /* Restore INT pin to input mode for interrupt sensing */
+  // T3 > 50ms
+  plat->delay_usec(CTP_T3_USEC);
   plat->gpio_set_input(plat->pin_int);
 
   ctp->i2c_addr = use_alt_address ? CTP_I2C_ADDR_ALT : CTP_I2C_ADDR_DEFAULT;
+
+  // wait for calibration, already waitng T3, do rest of T6
+  plat->delay_usec(CTP_T6_MINUS_T3_USEC);
 }
 
 ctp_error_t verify_config_data_chunk(const ctp_device_t* const ctp) {
