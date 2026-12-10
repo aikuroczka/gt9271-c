@@ -25,6 +25,7 @@
 
 #include "include/ctp_hal.h"
 
+#include <gt9271/ctp_defs.h>
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -35,9 +36,13 @@
 #define CTP_I2C_ADDR_ALT (0x14)      ///< Alternative 7-bit address
 
 /* Configuration verification constants */
-#define CTP_CONFIG_RAW_CHECK_BYTE_COUNT (8U)
-#define CTP_CONFIG_VERSION_BYTE_DEFAULT \
-  (0x41U)  ///< if config is applied, the first byte will be set to this value
+/** @brief Size of read chunks of config for RAW check to reduce stack use */
+#define CTP_CONFIG_READ_CHUNK_SIZE (31U)  // biggest common multiple of 186
+
+/** @brief Number of chunks to read for RAW check
+ * @note CTP_CONFIG_READ_CHUNK_SIZE * CTP_CONFIG_READ_CHUNK_COUNT must equal 186
+ */
+#define CTP_CONFIG_READ_CHUNK_COUNT (6U)  // 31 * 6 = 186
 
 /** @brief Mask to extract the least significant byte from a 16-bit word. */
 #define CTP_LSB_MASK 0xFFU
@@ -59,6 +64,15 @@ _Static_assert(
  */
 _Static_assert((CTP_MAX_TOUCH_POINTS >= 1U) && (CTP_MAX_TOUCH_POINTS <= 10U),
                "CTP_MAX_TOUCH_POINTS must be between 1 and 10 (inclusive)");
+
+/** @brief @brief Compile time check to ensure chunk size and count match actual
+ * config size
+ *  */
+_Static_assert((CTP_CONFIG_READ_CHUNK_SIZE * CTP_CONFIG_READ_CHUNK_COUNT) ==
+                   CTP_CONFIG_REQUIRED_LEN,
+               "CTP_CONFIG_READ_CHUNK_SIZE times CTP_CONFIG_READ_CHUNK_COUNT "
+               "must equal CTP_CONFIG_REQUIRED_LEN");
+
 /**
  * @brief Assembles a 16-bit word from two bytes.
  * @note GT9271 uses Little-Endian format for multi-byte register data.
@@ -275,24 +289,29 @@ void set_i2c_address(ctp_device_t* const ctp, const bool use_alt_address) {
 }
 
 ctp_error_t verify_config_data_chunk(const ctp_device_t* const ctp) {
-  if (CTP_CONFIG_RAW_CHECK_BYTE_COUNT > ctp->config->config_array_length) {
-    return CTP_ERROR_DEFS_INVALID;
-  }
+  const uint_least8_t version_index = 0;
+  const uint_least8_t fresh_index =
+      (uint_least8_t)(CTP_REG_CONFIG_FRESH - CTP_REG_CONFIG_DATA);
+  const uint_least8_t* const expected = ctp->config->config_array;
 
-  uint_least8_t config_read_data[CTP_CONFIG_RAW_CHECK_BYTE_COUNT] = {0};
-  ctp_error_t err = i2c_read_reg(ctp, CTP_REG_CONFIG_DATA, config_read_data,
-                                 CTP_CONFIG_RAW_CHECK_BYTE_COUNT);
-  if (err != CTP_ERROR_NONE) {
-    return err;
-  }
+  for (uint_least8_t i = 0; i < CTP_CONFIG_READ_CHUNK_COUNT; i++) {
+    uint_least8_t config_read_data[CTP_CONFIG_READ_CHUNK_SIZE] = {0};
+    uint_least8_t start_index = CTP_CONFIG_READ_CHUNK_SIZE * i;
+    ctp_error_t err =
+        i2c_read_reg(ctp, CTP_REG_CONFIG_DATA + start_index, config_read_data,
+                     CTP_CONFIG_READ_CHUNK_SIZE);
+    if (err != CTP_ERROR_NONE) {
+      return err;
+    }
 
-  if (config_read_data[0] != CTP_CONFIG_VERSION_BYTE_DEFAULT) {
-    return CTP_ERROR_CONFIG_NOT_APPLIED;
-  }
-
-  for (uint_least8_t i = 1; i < CTP_CONFIG_RAW_CHECK_BYTE_COUNT; i++) {
-    if (config_read_data[i] != ctp->config->config_array[i]) {
-      return CTP_ERROR_CONFIG_RAW_CHECK_FAIL;
+    for (uint_least8_t j = 0; j < CTP_CONFIG_READ_CHUNK_SIZE; j++) {
+      uint_least8_t index = start_index + j;
+      if ((index == version_index) || (index == fresh_index)) {
+        continue;
+      }
+      if (config_read_data[j] != expected[start_index + j]) {
+        return CTP_ERROR_CONFIG_RAW_CHECK_FAIL;
+      }
     }
   }
 
