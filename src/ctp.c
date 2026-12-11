@@ -33,6 +33,12 @@
 #include "include/ctp_registers.h"
 #include "include/ctp_touch.h"
 
+typedef enum ctp_state_requirement_t {
+  CTP_STATE_REQUIREMENT_ANY_INITIALIZED = 0,
+  CTP_STATE_REQUIREMENT_READY,
+  CTP_STATE_REQUIREMENT_ASLEEP
+} ctp_state_requirement_t;
+
 static ctp_error_t validate_context(const ctp_device_t* const ctp) {
   if (ctp == NULL) {
     return CTP_ERROR_HANDLER_IS_NULL;
@@ -43,10 +49,43 @@ static ctp_error_t validate_context(const ctp_device_t* const ctp) {
   if (ctp->config->plat == NULL) {
     return CTP_ERROR_PLAT_IS_NULL;
   }
-  if (ctp->is_initialized == false) {
+  return CTP_ERROR_NONE;
+}
+
+/**
+ * @brief Validates device state for public API operations.
+ * @details Always requires the device to be initialized. Use validate_context()
+ * for internal functions that run during initialization.
+ */
+static ctp_error_t validate_state(const ctp_device_t* const ctp,
+                                  const ctp_state_requirement_t requirement) {
+  ctp_error_t err = validate_context(ctp);
+  if (err != CTP_ERROR_NONE) {
+    return err;
+  }
+
+  if (ctp->state == CTP_DEVICE_STATE_UNINITIALIZED) {
     return CTP_ERROR_NOT_INITIALIZED;
   }
-  return CTP_ERROR_NONE;
+
+  if (requirement == CTP_STATE_REQUIREMENT_READY) {
+    if (ctp->state == CTP_DEVICE_STATE_ASLEEP) {
+      return CTP_ERROR_IS_ASLEEP;
+    }
+    if (ctp->state != CTP_DEVICE_STATE_READY) {
+      return CTP_ERROR_DEFS_INVALID;
+    }
+    return CTP_ERROR_NONE;
+  }
+
+  if (requirement == CTP_STATE_REQUIREMENT_ASLEEP) {
+    if (ctp->state != CTP_DEVICE_STATE_ASLEEP) {
+      return CTP_ERROR_IS_NOT_ASLEEP;
+    }
+    return CTP_ERROR_NONE;
+  }
+
+  return CTP_ERROR_DEFS_INVALID;
 }
 
 static ctp_error_t validate_plat(const ctp_platform_interface_t* const plat) {
@@ -80,7 +119,7 @@ static ctp_error_t ctp_get_y_cord_resolution(const ctp_device_t* const ctp,
 
 ctp_error_t ctp_get_firmware_version(const ctp_device_t* const ctp,
                                      uint16_t* const firmware_version) {
-  ctp_error_t err = validate_context(ctp);
+  ctp_error_t err = validate_state(ctp, CTP_STATE_REQUIREMENT_READY);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
@@ -93,7 +132,7 @@ ctp_error_t ctp_get_firmware_version(const ctp_device_t* const ctp,
 ctp_error_t ctp_get_product_id(const ctp_device_t* const ctp,
                                uint_least8_t* const product_id_buf,
                                uint_least8_t product_id_buf_len) {
-  ctp_error_t err = validate_context(ctp);
+  ctp_error_t err = validate_state(ctp, CTP_STATE_REQUIREMENT_READY);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
@@ -147,7 +186,7 @@ uint_least8_t ctp_get_touch_count(const ctp_device_t* const ctp) {
 }
 
 ctp_error_t ctp_esd_refresh(const ctp_device_t* const ctp) {
-  ctp_error_t err = validate_context(ctp);
+  ctp_error_t err = validate_state(ctp, CTP_STATE_REQUIREMENT_READY);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
@@ -182,7 +221,7 @@ static void ctp_clear_touch_event(ctp_touch_t* const touch) {
 }
 
 ctp_error_t ctp_clear_all_events(ctp_device_t* const ctp) {
-  ctp_error_t err = validate_context(ctp);
+  ctp_error_t err = validate_state(ctp, CTP_STATE_REQUIREMENT_READY);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
@@ -198,9 +237,9 @@ ctp_error_t ctp_clear_all_events(ctp_device_t* const ctp) {
 }
 
 bool ctp_get_next_event(ctp_device_t* const ctp, ctp_touch_t* const pt) {
-  ctp_error_t err = validate_context(ctp);
+  ctp_error_t err = validate_state(ctp, CTP_STATE_REQUIREMENT_READY);
   if (err != CTP_ERROR_NONE) {
-    return false;
+    return err;
   }
   if (pt == NULL) {
     return CTP_ERROR_NULL_PTR;
@@ -231,10 +270,11 @@ bool ctp_get_next_event(ctp_device_t* const ctp, ctp_touch_t* const pt) {
 
 ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
                                  bool* const has_change_occurred) {
-  ctp_error_t err = validate_context(ctp);
+  ctp_error_t err = validate_state(ctp, CTP_STATE_REQUIREMENT_READY);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
+
   if (has_change_occurred == NULL) {
     return CTP_ERROR_NULL_PTR;
   }
@@ -324,35 +364,23 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
 }
 
 ctp_error_t ctp_enter_sleep(ctp_device_t* const ctp) {
-  ctp_error_t err = validate_context(ctp);
+  ctp_error_t err = validate_state(ctp, CTP_STATE_REQUIREMENT_READY);
   if (err != CTP_ERROR_NONE) {
     return err;
-  }
-
-  if (ctp->is_asleep == true) {
-    return CTP_ERROR_IS_ASLEEP;
   }
 
   hal_prepare_for_sleep(ctp->config->plat);
   uint_least8_t write_data = CTP_COMMAND_OFF_SCREEN;
   err = i2c_write_reg(ctp, CTP_REG_COMMAND, &write_data, 1);
   ctp->config->plat->gpio_set_input(ctp->config->plat->pin_int);
-
-  if (err == CTP_ERROR_NONE) {
-    ctp->is_asleep = true;
-  }
-
-  return err;
+  ctp->state = CTP_DEVICE_STATE_ASLEEP;
+  return CTP_ERROR_NONE;
 }
 
 ctp_error_t ctp_exit_sleep(ctp_device_t* const ctp) {
-  ctp_error_t err = validate_context(ctp);
+  ctp_error_t err = validate_state(ctp, CTP_STATE_REQUIREMENT_ASLEEP);
   if (err != CTP_ERROR_NONE) {
     return err;
-  }
-
-  if (ctp->is_asleep == false) {
-    return CTP_ERROR_IS_NOT_ASLEEP;
   }
 
   hal_wake_from_sleep(ctp->config->plat);
@@ -361,7 +389,7 @@ ctp_error_t ctp_exit_sleep(ctp_device_t* const ctp) {
   ctp_clear_touch_event_list(&ctp->touch_list);
   clear_isr_flag(ctp);
   ctp->event_iterator_idx = 0;
-  ctp->is_asleep = false;
+  ctp->state = CTP_DEVICE_STATE_READY;
 
   return CTP_ERROR_NONE;
 }
@@ -417,9 +445,9 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
 
   ctp_clear_touch_event_list(&ctp->touch_list);
   clear_isr_flag(ctp);
-  ctp->is_asleep = false;
-  ctp->is_initialized = true;
+  ctp->state = CTP_DEVICE_STATE_READY;
   ctp->event_iterator_idx = 0;
   ctp->are_events_pending = false;
+
   return CTP_ERROR_NONE;
 }

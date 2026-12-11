@@ -122,6 +122,12 @@ typedef struct ctp_config_t {
   bool use_alt_i2c_addr;         ///< true = 0x14, false = 0x5D
 } ctp_config_t;
 
+typedef enum ctp_device_state_t {
+  CTP_DEVICE_STATE_UNINITIALIZED = 0,
+  CTP_DEVICE_STATE_READY,
+  CTP_DEVICE_STATE_ASLEEP
+} ctp_device_state_t;
+
 /**
  * @brief Device context containing platform interface and cached device states.
  * @details This structure acts as the primary handle for the driver. It stores
@@ -130,6 +136,7 @@ typedef struct ctp_config_t {
 typedef struct ctp_device_t {
   const ctp_config_t* config;   ///< Reference to the configuration used at init
   ctp_touch_list_t touch_list;  ///< Cached touch data and events
+  ctp_device_state_t state;
   uint16_t width;   ///< number of pixels wide valid area is, read from config
   uint16_t height;  ///< number of pixels high valid area is, read from config
   uint_least8_t i2c_addr;          ///< Active 7-bit I2C address
