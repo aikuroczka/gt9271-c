@@ -22,10 +22,18 @@
 #ifndef CTP_VERSION_H
 #define CTP_VERSION_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /**
  * @brief The current version of the GT9271 driver.
  * @note This value is updated automatically during releases
  */
 #define CTP_VERSION "0.1.1"
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // CTP_VERSION_H

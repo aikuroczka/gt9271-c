@@ -25,6 +25,11 @@
 #ifndef CTP_DEFS_H
 #define CTP_DEFS_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+
 /* ==========================================================================
    HARDWARE CONSTANTS (Fixed by GT9271 Specification)
    ========================================================================== */
@@ -44,39 +49,8 @@
 /** @brief Total buffer size required to read all possible touch points. */
 #define CTP_MAX_TOUCH_DATA_BYTES (CTP_MAX_TOUCH_POINTS * CTP_BYTES_PER_TOUCH)
 
-/* ==========================================================================
-   PANEL PARAMETERS (Specific to the 800x480 LCD Panel)
-   ========================================================================== */
+#ifdef __cplusplus
+}
+#endif
 
-/** @brief Physical X resolution of the touch panel. Used for boundary
- * validation. */
-#define CTP_MAX_X (800U)
-
-/** @brief Physical Y resolution of the touch panel. Used for boundary
- * validation. */
-#define CTP_MAX_Y (480U)
-
-/* ==========================================================================
-   TUNING HEURISTICS (Adjustable for Noise and Sensitivity)
-   ========================================================================== */
-
-/**
- * @brief Minimum acceptable touch size.
- * Points smaller than this are rejected as electrical noise.
- */
-#define CTP_MIN_TOUCH_SIZE (5U)
-
-/**
- * @brief Maximum acceptable touch size.
- * Points larger than this are rejected as invalid or "palm" touches.
- */
-#define CTP_MAX_TOUCH_SIZE (100U)
-
-/**
- * @brief Movement deadband threshold in pixels.
- * @details To prevent coordinate flicker (jitter) when a finger is stationary,
- * a touch is only marked as 'MOVE' if the distance changed exceeds this value.
- */
-#define CTP_TOUCH_MOVEMENT_THRESHOLD (5U)
-
-#endif  // CTP_DEFS_H
+#endif /* CTP_DEFS_H */

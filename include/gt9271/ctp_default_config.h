@@ -24,6 +24,10 @@
 
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /**
  * @brief Default manufacturer configuration that must be written to GT9271 on
  * boot
@@ -42,5 +46,9 @@ extern const uint_least8_t g_ctp_default_config[];
 
 /** @brief Length of the default manufacturer configuration array in bytes. */
 extern const uint_least8_t g_ctp_default_config_len;
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // CTP_DEFAULT_CONFIG_H

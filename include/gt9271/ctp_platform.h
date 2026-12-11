@@ -29,6 +29,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /**
  * @brief Function pointer type for configuring GPIO mode to input.
  * @param[in] pin Pin identifier (platform-specific).
@@ -132,5 +136,9 @@ typedef struct ctp_platform_interface_t {
    */
   const uint16_t pin_int;
 } ctp_platform_interface_t;
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // CTP_PLATFORM_H

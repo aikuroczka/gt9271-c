@@ -30,6 +30,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /**
  * @brief Driver error codes for precise failure diagnosis.
  */
@@ -138,5 +142,9 @@ uint_least8_t last_isr_count;      ///< tracks isr count during previous check
   uint_least8_t
       rx_buf[CTP_MAX_TOUCH_DATA_BYTES];  ///< Internal buffer for I2C reads
 } ctp_device_t;
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // CTP_TYPES_H
