@@ -15,10 +15,10 @@ if [ ! -f "CMakeLists.txt" ]; then
 fi
 
 echo "Cleaning previous artifacts..."
-rm -rf $BUILD_DIR
+rm -rf "$BUILD_DIR"
 
-mkdir -p $BUILD_DIR
-cd $BUILD_DIR
+mkdir -p "$BUILD_DIR"
+cd "$BUILD_DIR"
 
 echo "Configuring project..."
 cmake -S .. -B .
@@ -32,7 +32,7 @@ elif command -v sysctl >/dev/null 2>&1; then
 fi
 
 echo "Compiling source code with $JOBS jobs..."
-cmake --build . -j $JOBS
+cmake --build . -j "$JOBS"
 
 echo "-------------------------------------------------------"
 echo " Verification Build Completed Successfully!"
