@@ -69,15 +69,15 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
  * @param[in,out] ctp Pointer to device handler.
  * @param[out] has_change_occurred Set to true if at least one touch event
  * (START, MOVE, or RELEASE) was detected.
- * @return CTP_ERROR_NONE on success, or a specific error code on failure.
+ * @return CTP_ERROR_EVENTS_PENDING if events are unconsumed. The caller must
+ * drain with @ref ctp_get_next_event() until it returns false, or discard
+ * with @ref ctp_clear_all_events(), before polling again. CTP_ERROR_NONE is
+ * no error, otherwise specific error code.
  * @pre @ref ctp_initialize() must have been called and returned CTP_ERROR_NONE
- * @note This function must be called before ctp_get_next_event().
+ * @note This function must be called before @ref ctp_get_next_event().
  * @note this function is blocking during I2C reads, expect 0.1-6 milliseconds
- * per call depending on use of ISR, freq of I2C communication, and set max
- * number of touches.
- * @warning calling this function before clearing all pending events with @ref
- * ctp_get_next_event() will result in the clearing of those pending events
- */
+ * per call depending on use of ISR and freq of I2C communication
+ *  */
 ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
                                  bool* const has_change_occurred);
 
