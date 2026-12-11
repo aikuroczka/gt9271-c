@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -e
+set -euo pipefail
 
 BUILD_DIR="build"
 PROJECT_NAME="gt9271-c"
