@@ -62,6 +62,22 @@ static ctp_error_t validate_plat(const ctp_platform_interface_t* const plat) {
   return CTP_ERROR_NONE;
 }
 
+static ctp_error_t ctp_get_x_cord_resolution(const ctp_device_t* const ctp,
+                                             uint16_t* const x_cord_res) {
+  if ((ctp == NULL) || (x_cord_res == NULL)) {
+    return CTP_ERROR_NULL_PTR;
+  }
+  return (get_two_byte_reg_data(ctp, CTP_REG_X_CORD_RES, x_cord_res));
+}
+
+static ctp_error_t ctp_get_y_cord_resolution(const ctp_device_t* const ctp,
+                                             uint16_t* const y_cord_res) {
+  if ((ctp == NULL) || (y_cord_res == NULL)) {
+    return CTP_ERROR_NULL_PTR;
+  }
+  return (get_two_byte_reg_data(ctp, CTP_REG_Y_CORD_RES, y_cord_res));
+}
+
 ctp_error_t ctp_get_firmware_version(const ctp_device_t* const ctp,
                                      uint16_t* const firmware_version) {
   ctp_error_t err = validate_context(ctp);
@@ -72,30 +88,6 @@ ctp_error_t ctp_get_firmware_version(const ctp_device_t* const ctp,
     return CTP_ERROR_NULL_PTR;
   }
   return (get_two_byte_reg_data(ctp, CTP_REG_FW_VERSION, firmware_version));
-}
-
-ctp_error_t ctp_get_x_cord_resolution(const ctp_device_t* const ctp,
-                                      uint16_t* const x_cord_res) {
-  ctp_error_t err = validate_context(ctp);
-  if (err != CTP_ERROR_NONE) {
-    return err;
-  }
-  if (x_cord_res == NULL) {
-    return CTP_ERROR_NULL_PTR;
-  }
-  return (get_two_byte_reg_data(ctp, CTP_REG_X_CORD_RES, x_cord_res));
-}
-
-ctp_error_t ctp_get_y_cord_resolution(const ctp_device_t* const ctp,
-                                      uint16_t* const y_cord_res) {
-  ctp_error_t err = validate_context(ctp);
-  if (err != CTP_ERROR_NONE) {
-    return err;
-  }
-  if (y_cord_res == NULL) {
-    return CTP_ERROR_NULL_PTR;
-  }
-  return (get_two_byte_reg_data(ctp, CTP_REG_Y_CORD_RES, y_cord_res));
 }
 
 ctp_error_t ctp_get_product_id(const ctp_device_t* const ctp,
@@ -279,13 +271,20 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
 
   ctp->touch_list.count = 0;
   uint_least16_t touch_id_located_record = 0;
+  const uint16_t max_x = ctp->width;
+  const uint16_t max_y = ctp->height;
+  const uint_least8_t max_touch = ctp->max_touch_points > CTP_MAX_TOUCH_POINTS
+                                      ? CTP_MAX_TOUCH_POINTS
+                                      : ctp->max_touch_points;
+  const uint16_t min_size = ctp->min_touch_size;
+  const uint16_t max_size = ctp->max_touch_size;
   for (uint_least8_t i = 0; i < touch_point_count; i++) {
     ctp_touch_t pt;
     parse_data_into_touch(&pt, &ctp->rx_buf[i * CTP_BYTES_PER_TOUCH]);
 
     uint_least8_t idx = pt.track_id;
-    if ((idx >= ctp->max_touch_points) || !is_touch_valid(&pt) ||
-        (idx >= CTP_MAX_TOUCH_POINTS)) {
+    if ((idx >= max_touch) ||
+        !is_touch_valid(&pt, max_x, max_y, min_size, max_size)) {
       continue;
     }
     ctp->touch_list.count++;
@@ -402,10 +401,19 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
     return err;
   }
 
-  err = verify_config_data_chunk(ctp);
+  uint16_t x_cord_res = 0;
+  err = ctp_get_x_cord_resolution(ctp, &x_cord_res);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
+  ctp->width = x_cord_res;
+
+  uint16_t y_cord_res = 0;
+  err = ctp_get_y_cord_resolution(ctp, &y_cord_res);
+  if (err != CTP_ERROR_NONE) {
+    return err;
+  }
+  ctp->height = y_cord_res;
 
   ctp_clear_touch_event_list(&ctp->touch_list);
   clear_isr_flag(ctp);

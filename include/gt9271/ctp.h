@@ -148,16 +148,6 @@ ctp_error_t ctp_get_product_id(const ctp_device_t* const ctp,
 ctp_error_t ctp_get_firmware_version(const ctp_device_t* const ctp,
                                      uint16_t* const firmware_version);
 
-/** @brief Reads the X coordinate resolution (pixels per mm) from device memory.
- */
-ctp_error_t ctp_get_x_cord_resolution(const ctp_device_t* const ctp,
-                                      uint16_t* const x_cord_res);
-
-/** @brief Reads the Y coordinate resolution (pixels per mm) from device memory.
- */
-ctp_error_t ctp_get_y_cord_resolution(const ctp_device_t* const ctp,
-                                      uint16_t* const y_cord_res);
-
 /* ==========================================================================
    POWER MANAGEMENT
    ========================================================================== */

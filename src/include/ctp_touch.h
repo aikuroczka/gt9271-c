@@ -70,9 +70,15 @@ void ctp_clear_touch_event_list(ctp_touch_list_t* const touch_list);
  *    noise-induced "ghost touches" on this hardware.
  *
  * @param[in] touch Pointer to the touch point to validate.
+ * @param[in] max_x max valid X value for touch event
+ * @param[in] max_y max valid Y value for touch event
+ * @param[in] min_size minimum size of touch to be considered valid
+ * @param[in] max_size maximum size of touch to be considered valid
  * @return true if the touch point meets all validity criteria; false otherwise.
  */
-bool is_touch_valid(const ctp_touch_t* const touch);
+bool is_touch_valid(const ctp_touch_t* const touch, const uint16_t max_x,
+                    const uint16_t max_y, const uint16_t min_size,
+                    const uint16_t max_size);
 
 /**
  * @brief Determines if two touch points are identical in value and identity.

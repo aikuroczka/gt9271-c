@@ -128,17 +128,14 @@ typedef struct ctp_config_t {
  * the current state of the hardware and the results of the most recent poll.
  */
 typedef struct ctp_device_t {
-  const ctp_config_t* config;  ///< Reference to the configuration used at init
-  bool is_initialized;  ///< True if ctp_initialize() completed successfully
-bool is_asleep;  ///< True if @ref ctp_enter_sleep() was called and awaiting
-                   ///< @ref ctp_exit_sleep() or another initialize
-  bool are_events_pending;  ///< true if there are still events pending read via
-                            ///< @ref ctp_get_next_event
-  uint_least8_t i2c_addr;            ///< Active 7-bit I2C address
-  uint_least8_t max_touch_points;    ///< Current active touch point limit
+  const ctp_config_t* config;   ///< Reference to the configuration used at init
+  ctp_touch_list_t touch_list;  ///< Cached touch data and events
+  uint16_t width;   ///< number of pixels wide valid area is, read from config
+  uint16_t height;  ///< number of pixels high valid area is, read from config
+  uint_least8_t i2c_addr;          ///< Active 7-bit I2C address
+  uint_least8_t max_touch_points;  ///< Current active touch point limit
   uint_least8_t event_iterator_idx;  ///< Tracks the next touch point to yield
-uint_least8_t last_isr_count;      ///< tracks isr count during previous check
-  ctp_touch_list_t touch_list;       ///< Cached touch data and events
+  uint_least8_t last_isr_count;      ///< tracks isr count during previous check
   uint_least8_t
       rx_buf[CTP_MAX_TOUCH_DATA_BYTES];  ///< Internal buffer for I2C reads
 } ctp_device_t;

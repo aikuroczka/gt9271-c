@@ -57,7 +57,9 @@ void ctp_clear_touch_event_list(ctp_touch_list_t* const touch_list) {
   touch_list->key_status = 0;
 }
 
-bool is_touch_valid(const ctp_touch_t* const touch) {
+bool is_touch_valid(const ctp_touch_t* const touch, const uint16_t max_x,
+                    const uint16_t max_y, const uint16_t min_size,
+                    const uint16_t max_size) {
   if (touch == NULL) {
     return false;
   }
@@ -69,13 +71,12 @@ bool is_touch_valid(const ctp_touch_t* const touch) {
 
   /* Filter out points with implausible sizes (too small = noise, too large =
    * error) */
-  if ((touch->size < CTP_MIN_TOUCH_SIZE) ||
-      (touch->size > CTP_MAX_TOUCH_SIZE)) {
+  if ((touch->size < min_size) || (touch->size > max_size)) {
     return false;
   }
 
   /* Ensure coordinates are within the physical boundaries of the screen */
-  if ((touch->x > CTP_MAX_X) || (touch->y > CTP_MAX_Y)) {
+  if ((touch->x > max_x) || (touch->y > max_y)) {
     return false;
   }
 
