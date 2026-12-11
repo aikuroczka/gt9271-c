@@ -52,6 +52,8 @@ extern "C" {
  * config array.
  * @return CTP_ERROR_NONE on success, or a specific error code on failure.
  * @post The device is initialized and ready for polling.
+ * @warning This function is blocking for approx. 250 milliseconds. Take any
+ * active watchdogs or other processes into consideration.
  */
 ctp_error_t ctp_initialize(ctp_device_t* const ctp,
                            const ctp_config_t* const config);
