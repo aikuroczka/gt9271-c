@@ -119,7 +119,11 @@ typedef struct ctp_config_t {
       isr_counter;  ///< Pointer to external ISR counter
   const uint_least8_t
       default_max_touch_points;  ///< Initial touch point limit (1-10)
-  bool use_alt_i2c_addr;         ///< true = 0x14, false = 0x5D
+  /** @brief If true, will skip writing config array and performing RAW check
+   * @note If true, then config_array can be set to NULL and will not be used.
+   * config_array_length value would be ignored and unused.
+   */
+  const bool skip_config_write;
 } ctp_config_t;
 
 typedef enum ctp_device_state_t {

@@ -399,8 +399,7 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
   if (ctp == NULL) {
     return CTP_ERROR_HANDLER_IS_NULL;
   }
-  if ((config == NULL) || (config->config_array == NULL) ||
-      (config->config_array_length != CTP_CONFIG_REQUIRED_LEN)) {
+  if (config == NULL) {
     return CTP_ERROR_CONFIG_INVALID;
   }
   if (config->plat == NULL) {
@@ -411,22 +410,39 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
     return err;
   }
 
-  if (ctp_hal_is_config_crc_valid(config->config_array,
-                                  config->config_array_length) == false) {
-    return CTP_ERROR_CONFIG_INVALID;
+  // config array is only required if we are not skipping
+  if (config->skip_config_write == false) {
+    if ((config->config_array == NULL) ||
+        (config->config_array_length != CTP_CONFIG_REQUIRED_LEN)) {
+      return CTP_ERROR_CONFIG_INVALID;
+    }
+
+    if (ctp_hal_is_config_crc_valid(config->config_array,
+                                    config->config_array_length) == false) {
+      return CTP_ERROR_CONFIG_INVALID;
+    }
   }
 
-  ctp->config = config;
   err = ctp_set_number_of_touch_points(ctp, config->default_max_touch_points);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
 
+  // At this point, config is fully verified
+  ctp->config = config;
+
   set_i2c_address(ctp, config->use_alt_i2c_addr);
 
-  err = ctp_send_config(ctp);
-  if (err != CTP_ERROR_NONE) {
-    return err;
+  if (config->skip_config_write == false) {
+    err = ctp_send_config(ctp);
+    if (err != CTP_ERROR_NONE) {
+      return err;
+    }
+
+    err = verify_config_data_chunk(ctp);
+    if (err != CTP_ERROR_NONE) {
+      return err;
+    }
   }
 
   uint16_t x_cord_res = 0;
