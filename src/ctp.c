@@ -33,7 +33,7 @@
 #include "include/ctp_registers.h"
 #include "include/ctp_touch.h"
 
-static inline ctp_error_t validate_context(const ctp_device_t* const ctp) {
+static ctp_error_t validate_context(const ctp_device_t* const ctp) {
   if (ctp == NULL) {
     return CTP_ERROR_HANDLER_IS_NULL;
   }
@@ -49,8 +49,7 @@ static inline ctp_error_t validate_context(const ctp_device_t* const ctp) {
   return CTP_ERROR_NONE;
 }
 
-static inline ctp_error_t validate_plat(
-    const ctp_platform_interface_t* const plat) {
+static ctp_error_t validate_plat(const ctp_platform_interface_t* const plat) {
   if ((plat->gpio_set_input == NULL) || (plat->gpio_set_output == NULL) ||
       (plat->i2c_write == NULL) || (plat->i2c_read == NULL) ||
       (plat->gpio_write == NULL) || (plat->delay_usec == NULL)) {
