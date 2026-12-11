@@ -138,6 +138,9 @@ typedef struct ctp_device_t {
   uint_least8_t last_isr_count;      ///< tracks isr count during previous check
   uint_least8_t
       rx_buf[CTP_MAX_TOUCH_DATA_BYTES];  ///< Internal buffer for I2C reads
+  ///< @ref ctp_exit_sleep() or another initialize
+  bool are_events_pending;  ///< true if there are still events pending read via
+                            ///< @ref ctp_get_next_event
 } ctp_device_t;
 
 #ifdef __cplusplus
