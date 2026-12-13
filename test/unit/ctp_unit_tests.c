@@ -43,16 +43,19 @@ static uint_least16_t g_test_failures = 0;
  * Mock register constants
  * ------------------------------------------------------------------------- */
 
+#define MOCK_REG_ESD_CHECK (0x8041U)
 #define MOCK_REG_CONFIG_DATA (0x8047U)
 #define MOCK_REG_CONFIG_FRESH (0x8100U)
-#define MOCK_REG_ESD_CHECK (0x8041U)
-#define MOCK_REG_STATUS (0x814EU)
-#define MOCK_REG_TOUCH_DATA (0x814FU)
+#define MOCK_REG_PRODUCT_ID (0x8140U)
 #define MOCK_REG_FW_VERSION (0x8144U)
 #define MOCK_REG_X_CORD_RES (0x8146U)
 #define MOCK_REG_Y_CORD_RES (0x8148U)
+#define MOCK_REG_VENDOR_ID (0x814AU)
+#define MOCK_REG_STATUS (0x814EU)
+#define MOCK_REG_TOUCH_DATA (0x814FU)
 
 #define MOCK_STATUS_DATA_FLAG (0x80U)
+#define MOCK_STATUS_LARGE_FLAG (0x40U)
 #define MOCK_STATUS_TOUCH_MASK (0x0FU)
 #define MOCK_ESD_VALUE (0xAAU)
 
@@ -65,6 +68,9 @@ static uint_least8_t g_mock_status = 0;
 static uint_least8_t g_mock_esd_value = 0;
 static uint_least8_t g_mock_touch_data[CTP_MAX_TOUCH_DATA_BYTES];
 static uint_least8_t g_mock_i2c_fail_next = 0;
+
+static uint_least8_t g_mock_product_id[4] = {'G', 'T', '9', '1'};
+static uint_least8_t g_mock_vendor_id = 0x01U;
 
 static uint16_t g_mock_width = 800;
 static uint16_t g_mock_height = 480;
@@ -214,6 +220,18 @@ static bool mock_i2c_read(const uint_least8_t addr,
     return true;
   }
 
+  if (reg == MOCK_REG_PRODUCT_ID) {
+    for (i = 0; i < (uint16_t)rx_len; i++) {
+      rx_buf[i] = (i < 4U) ? g_mock_product_id[i] : 0U;
+    }
+    return true;
+  }
+
+  if (reg == MOCK_REG_VENDOR_ID) {
+    rx_buf[0] = g_mock_vendor_id;
+    return true;
+  }
+
   for (i = 0; i < (uint16_t)rx_len; i++) {
     rx_buf[i] = 0;
   }
@@ -237,6 +255,12 @@ static void mock_reset(void) {
   g_mock_reset_level = true;
   g_mock_int_level = false;
   g_mock_delay_usec_total = 0;
+
+  g_mock_product_id[0] = 'G';
+  g_mock_product_id[1] = 'T';
+  g_mock_product_id[2] = '9';
+  g_mock_product_id[3] = '1';
+  g_mock_vendor_id = 0x01U;
 }
 
 static void mock_set_touch_record(const uint_least8_t index,
@@ -771,8 +795,196 @@ static void test_filter_size_deadband_fires(void) {
 }
 
 /* -------------------------------------------------------------------------
- * Main
+ * Device information tests
  * ------------------------------------------------------------------------- */
+
+/**
+ * @brief Reads the 4-byte ASCII product ID.
+ */
+static void test_get_product_id(void) {
+  const ctp_platform_interface_t plat = mock_make_platform();
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, NULL);
+  ctp_device_t dev;
+  ctp_error_t err;
+  uint_least8_t buf[4] = {0};
+
+  mock_reset();
+  memset(&dev, 0, sizeof(dev));
+
+  err = ctp_initialize(&dev, &config);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+
+  err = ctp_get_product_id(&dev, buf, 4);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+  TEST_ASSERT(buf[0] == 'G');
+  TEST_ASSERT(buf[1] == 'T');
+  TEST_ASSERT(buf[2] == '9');
+  TEST_ASSERT(buf[3] == '1');
+}
+
+/**
+ * @brief Rejects a buffer smaller than the product ID.
+ */
+static void test_get_product_id_buffer_too_small(void) {
+  const ctp_platform_interface_t plat = mock_make_platform();
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, NULL);
+  ctp_device_t dev;
+  ctp_error_t err;
+  uint_least8_t buf[3] = {0};
+
+  mock_reset();
+  memset(&dev, 0, sizeof(dev));
+
+  err = ctp_initialize(&dev, &config);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+
+  err = ctp_get_product_id(&dev, buf, 3);
+  TEST_ASSERT_EQ(err, CTP_ERROR_BUF_LEN_TOO_SMALL);
+}
+
+/**
+ * @brief Reads the 16-bit firmware version.
+ * @details Mock returns bytes 0x01, 0x02 which assemble to 0x0201 (LSB first).
+ */
+static void test_get_firmware_version(void) {
+  const ctp_platform_interface_t plat = mock_make_platform();
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, NULL);
+  ctp_device_t dev;
+  ctp_error_t err;
+  uint16_t version = 0;
+
+  mock_reset();
+  memset(&dev, 0, sizeof(dev));
+
+  err = ctp_initialize(&dev, &config);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+
+  err = ctp_get_firmware_version(&dev, &version);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+  TEST_ASSERT_EQ(version, 0x0201U);
+}
+
+/**
+ * @brief Reads the 8-bit vendor ID.
+ */
+static void test_get_vendor_id(void) {
+  const ctp_platform_interface_t plat = mock_make_platform();
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, NULL);
+  ctp_device_t dev;
+  ctp_error_t err;
+  uint_least8_t vendor_id = 0;
+
+  mock_reset();
+  memset(&dev, 0, sizeof(dev));
+
+  err = ctp_initialize(&dev, &config);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+
+  err = ctp_get_vendor_id(&dev, &vendor_id);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+  TEST_ASSERT_EQ(vendor_id, 0x01U);
+
+  /* Change the mock value and re-read to confirm it is not cached */
+  g_mock_vendor_id = 0x42U;
+
+  err = ctp_get_vendor_id(&dev, &vendor_id);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+  TEST_ASSERT_EQ(vendor_id, 0x42U);
+}
+
+/* -------------------------------------------------------------------------
+ * Status flag tests
+ * ------------------------------------------------------------------------- */
+
+/**
+ * @brief large_detect reflects status register bit 6.
+ */
+static void test_large_detect_flag(void) {
+  const ctp_platform_interface_t plat = mock_make_platform();
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, NULL);
+  ctp_device_t dev;
+  ctp_touch_t pt;
+  ctp_error_t err;
+  bool changed = true;
+
+  mock_reset();
+  memset(&dev, 0, sizeof(dev));
+
+  err = ctp_initialize(&dev, &config);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+
+  /* Touch with bit 6 set */
+  mock_set_touch_record(0, 0, 100, 200, 30);
+  g_mock_status =
+      (uint_least8_t)(MOCK_STATUS_DATA_FLAG | MOCK_STATUS_LARGE_FLAG | 1U);
+
+  err = ctp_check_for_change(&dev, &changed);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+  TEST_ASSERT(dev.touch_list.large_detect == 1U);
+
+  /* Drain, then poll with bit 6 clear */
+  while (ctp_get_next_event(&dev, &pt)) {
+    continue;
+  }
+
+  mock_set_touch_record(0, 0, 100, 200, 30);
+  mock_set_status(1);
+
+  err = ctp_check_for_change(&dev, &changed);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+  TEST_ASSERT(dev.touch_list.large_detect == 0U);
+}
+
+/* -------------------------------------------------------------------------
+ * Sleep regression tests
+ * ------------------------------------------------------------------------- */
+
+/**
+ * @brief Regression: ctp_exit_sleep must clear the pending-events flag.
+ * @details Without the fix, entering sleep with unconsumed events leaves
+ * are_events_pending true, causing the first poll after wake to return
+ * CTP_ERROR_EVENTS_PENDING with no actual events present.
+ */
+static void test_sleep_clears_pending_events(void) {
+  const ctp_platform_interface_t plat = mock_make_platform();
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, NULL);
+  ctp_device_t dev;
+  ctp_error_t err;
+  bool changed = false;
+
+  mock_reset();
+  memset(&dev, 0, sizeof(dev));
+
+  err = ctp_initialize(&dev, &config);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+
+  /* Generate an event and leave it unconsumed */
+  mock_set_touch_record(0, 0, 100, 200, 30);
+  mock_set_status(1);
+
+  err = ctp_check_for_change(&dev, &changed);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+  TEST_ASSERT(changed == true);
+  TEST_ASSERT(dev.are_events_pending == true);
+
+  /* Sleep and wake with events still pending */
+  err = ctp_enter_sleep(&dev);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+  TEST_ASSERT(dev.state == CTP_DEVICE_STATE_ASLEEP);
+
+  err = ctp_exit_sleep(&dev);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+
+  /* Flags must be cleared and state reset */
+  TEST_ASSERT(dev.are_events_pending == false);
+  TEST_ASSERT(dev.event_iterator_idx == 0);
+  TEST_ASSERT(dev.touch_list.count == 0);
+  TEST_ASSERT(dev.state == CTP_DEVICE_STATE_READY);
+
+  /* Poll must succeed, not return EVENTS_PENDING */
+  err = ctp_check_for_change(&dev, &changed);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+}
 
 int main(void) {
   test_initialize_skip_config();
@@ -791,6 +1003,13 @@ int main(void) {
   test_filter_reject_exceed_bounds();
   test_filter_size_deadband_suppresses();
   test_filter_size_deadband_fires();
+
+  test_get_product_id();
+  test_get_product_id_buffer_too_small();
+  test_get_firmware_version();
+  test_get_vendor_id();
+  test_large_detect_flag();
+  test_sleep_clears_pending_events();
 
   if (g_test_failures == 0) {
     printf("All tests passed.\n");
