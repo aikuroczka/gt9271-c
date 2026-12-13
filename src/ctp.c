@@ -173,6 +173,23 @@ ctp_error_t ctp_get_product_id(const ctp_device_t* const ctp,
   return CTP_ERROR_NONE;
 }
 
+ctp_error_t ctp_get_vendor_id(const ctp_device_t* const ctp,
+                              uint_least8_t* const vendor_id) {
+  ctp_error_t err = validate_state(ctp, CTP_STATE_REQUIREMENT_READY);
+  if (err != CTP_ERROR_NONE) {
+    return err;
+  }
+  if (vendor_id == NULL) {
+    return CTP_ERROR_NULL_PTR;
+  }
+  err = i2c_read_reg(ctp, CTP_REG_VENDOR_ID, vendor_id, 1);
+  if (err != CTP_ERROR_NONE) {
+    return err;
+  }
+
+  return CTP_ERROR_NONE;
+}
+
 ctp_error_t ctp_set_number_of_touch_points(ctp_device_t* const ctp,
                                            uint_least8_t touch_point_count) {
   if (ctp == NULL) {

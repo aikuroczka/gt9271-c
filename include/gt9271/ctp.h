@@ -147,6 +147,12 @@ ctp_error_t ctp_get_product_id(const ctp_device_t* const ctp,
 ctp_error_t ctp_get_firmware_version(const ctp_device_t* const ctp,
                                      uint16_t* const firmware_version);
 
+/** @brief Get Vendor ID / module option byte (0x814A).
+ *  @note Datasheet describes this as "current mod option information."
+ *        Semantics unspecified; may be zero on all units. */
+ctp_error_t ctp_get_vendor_id(const ctp_device_t* const ctp,
+                              uint_least8_t* const vendor_id);
+
 /* ==========================================================================
    POWER MANAGEMENT
    ========================================================================== */
