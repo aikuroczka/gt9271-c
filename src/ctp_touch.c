@@ -71,6 +71,7 @@ bool is_touch_valid(const ctp_touch_t* const touch,
 
   /* Filter out points with implausible sizes (too small = noise, too large =
    * error) */
+  /* min check needs no zero guard: size < 0 is never true for unsigned */
   if ((touch->size < filter->min_touch_size)) {
     return false;
   }

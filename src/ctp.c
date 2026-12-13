@@ -467,6 +467,8 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
   }
 
   err = ctp_set_number_of_touch_points(ctp, config->default_max_touch_points);
+  /* Intentionally unguarded: ctp_initialize() calls this before config is
+   * assigned, and changing the tracking limit is harmless in any state. */
   if (err != CTP_ERROR_NONE) {
     return err;
   }
