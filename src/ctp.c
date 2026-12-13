@@ -191,14 +191,16 @@ ctp_error_t ctp_set_number_of_touch_points(ctp_device_t* const ctp,
 
 uint_least8_t ctp_get_set_number_of_touch_points(
     const ctp_device_t* const ctp) {
-  if (ctp == NULL) {
+  ctp_error_t err = validate_state(ctp, CTP_STATE_REQUIREMENT_READY);
+  if (err != CTP_ERROR_NONE) {
     return 0;
   }
   return ctp->max_touch_points;
 }
 
 uint_least8_t ctp_get_touch_count(const ctp_device_t* const ctp) {
-  if (ctp == NULL) {
+  ctp_error_t err = validate_state(ctp, CTP_STATE_REQUIREMENT_READY);
+  if (err != CTP_ERROR_NONE) {
     return 0;
   }
 
