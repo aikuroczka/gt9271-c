@@ -166,6 +166,9 @@ typedef struct ctp_config_t {
       isr_counter;  ///< Pointer to external ISR counter
   const uint_least8_t
       default_max_touch_points;  ///< Initial touch point limit (1-10)
+
+  const bool use_alt_i2c_addr;  ///< true = 0x14, false = 0x5D
+
   /** @brief If true, will skip writing config array and performing RAW check
    * @note If true, then config_array can be set to NULL and will not be used.
    * config_array_length value would be ignored and unused.
@@ -180,9 +183,11 @@ typedef enum ctp_device_state_t {
 } ctp_device_state_t;
 
 /**
- * @brief Device context containing platform interface and cached device states.
- * @details This structure acts as the primary handle for the driver. It stores
- * the current state of the hardware and the results of the most recent poll.
+ * @brief Device context containing platform interface and cached device
+ * states.
+ * @details This structure acts as the primary handle for the driver. It
+ * stores the current state of the hardware and the results of the most recent
+ * poll.
  */
 typedef struct ctp_device_t {
   const ctp_config_t* config;  ///< Reference to the configuration used at init
@@ -191,15 +196,14 @@ typedef struct ctp_device_t {
   ctp_touch_list_t touch_list;  ///< Cached touch data and events
   uint16_t width;   ///< number of pixels wide valid area is, read from config
   uint16_t height;  ///< number of pixels high valid area is, read from config
-  uint_least8_t i2c_addr;          ///< Active 7-bit I2C address
-  uint_least8_t max_touch_points;  ///< Current active touch point limit
+  uint_least8_t i2c_addr;            ///< Active 7-bit I2C address
+  uint_least8_t max_touch_points;    ///< Current active touch point limit
   uint_least8_t event_iterator_idx;  ///< Tracks the next touch point to yield
   uint_least8_t last_isr_count;      ///< tracks isr count during previous check
   uint_least8_t
       rx_buf[CTP_MAX_TOUCH_DATA_BYTES];  ///< Internal buffer for I2C reads
-  ///< @ref ctp_exit_sleep() or another initialize
-  bool are_events_pending;  ///< true if there are still events pending read via
-                            ///< @ref ctp_get_next_event
+  bool are_events_pending;  ///< true if there are still events pending read
+                            ///< via @ref ctp_get_next_event
 } ctp_device_t;
 
 #ifdef __cplusplus
