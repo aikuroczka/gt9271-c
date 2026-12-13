@@ -57,10 +57,10 @@ void ctp_clear_touch_event_list(ctp_touch_list_t* const touch_list) {
   touch_list->key_status = 0;
 }
 
-bool is_touch_valid(const ctp_touch_t* const touch, const uint16_t max_x,
-                    const uint16_t max_y, const uint16_t min_size,
-                    const uint16_t max_size) {
-  if (touch == NULL) {
+bool is_touch_valid(const ctp_touch_t* const touch,
+                    const ctp_touch_filter_t* const filter,
+                    const uint16_t max_x, const uint16_t max_y) {
+  if ((touch == NULL) || (filter == NULL)) {
     return false;
   }
 
@@ -71,13 +71,18 @@ bool is_touch_valid(const ctp_touch_t* const touch, const uint16_t max_x,
 
   /* Filter out points with implausible sizes (too small = noise, too large =
    * error) */
-  if ((touch->size < min_size) || (touch->size > max_size)) {
+  if ((touch->size < filter->min_touch_size)) {
+    return false;
+  }
+  if ((filter->max_touch_size > 0) && (touch->size > filter->max_touch_size)) {
     return false;
   }
 
   /* Ensure coordinates are within the physical boundaries of the screen */
-  if ((touch->x > max_x) || (touch->y > max_y)) {
-    return false;
+  if (filter->allow_exceed_bounds_touches == false) {
+    if ((touch->x > max_x) || (touch->y > max_y)) {
+      return false;
+    }
   }
 
   /**
@@ -86,26 +91,30 @@ bool is_touch_valid(const ctp_touch_t* const touch, const uint16_t max_x,
    * or power-on transients. Since it is physically improbable for a user
    * to touch the exact top-left pixel consistently, we reject these as invalid.
    */
-  if ((touch->x == 0) && (touch->y == 0)) {
-    return false;
+  if (filter->allow_origin_touches == false) {
+    if ((touch->x == 0) && (touch->y == 0)) {
+      return false;
+    }
   }
 
   return true;
 }
 
-bool are_touches_equal(const ctp_touch_t* const a, const ctp_touch_t* const b) {
+bool are_touches_equal(const ctp_touch_t* const a, const ctp_touch_t* const b,
+                       const ctp_touch_filter_t* const filter) {
   if (a->track_id != b->track_id) {
     return false;
   }
 
   const uint16_t diff_x = u16_abs_diff(a->x, b->x);
   const uint16_t diff_y = u16_abs_diff(a->y, b->y);
+  const uint16_t diff_size = u16_abs_diff(a->size, b->size);
 
-  if ((diff_x > CTP_TOUCH_MOVEMENT_THRESHOLD) ||
-      (diff_y > CTP_TOUCH_MOVEMENT_THRESHOLD)) {
+  if ((diff_x > filter->touch_movement_threshold) ||
+      (diff_y > filter->touch_movement_threshold)) {
     return false;
   }
-  if (a->size != b->size) {
+  if (diff_size > filter->size_change_threshold) {
     return false;
   }
 

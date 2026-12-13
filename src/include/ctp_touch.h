@@ -63,22 +63,22 @@ void ctp_clear_touch_event_list(ctp_touch_list_t* const touch_list);
  *
  * This function acts as a software noise filter. It rejects points that:
  * 1. Have a track ID outside the supported range.
- * 2. Have a size smaller than CTP_MIN_TOUCH_SIZE or larger than
- * CTP_MAX_TOUCH_SIZE.
- * 3. Fall outside the defined screen boundaries (CTP_MAX_X, CTP_MAX_Y).
+ * 2. Have a size smaller than what filter settings permits
+ * 3. Fall outside the defined screen boundaries (min_x, max_x) unless filter
+ * settings allow out of bounds touches
  * 4. Report coordinates at exactly (0,0), which is a common failure mode for
- *    noise-induced "ghost touches" on this hardware.
+ *    noise-induced "ghost touches" on this hardware unless filter settings
+ * allows origin touches
  *
  * @param[in] touch Pointer to the touch point to validate.
+ * @param[in] filter Pointer to the software filter params
  * @param[in] max_x max valid X value for touch event
  * @param[in] max_y max valid Y value for touch event
- * @param[in] min_size minimum size of touch to be considered valid
- * @param[in] max_size maximum size of touch to be considered valid
  * @return true if the touch point meets all validity criteria; false otherwise.
  */
-bool is_touch_valid(const ctp_touch_t* const touch, const uint16_t max_x,
-                    const uint16_t max_y, const uint16_t min_size,
-                    const uint16_t max_size);
+bool is_touch_valid(const ctp_touch_t* const touch,
+                    const ctp_touch_filter_t* const filter,
+                    const uint16_t max_x, const uint16_t max_y);
 
 /**
  * @brief Determines if two touch points are identical in value and identity.
@@ -86,14 +86,18 @@ bool is_touch_valid(const ctp_touch_t* const touch, const uint16_t max_x,
  * Used to detect movement or size changes between polling cycles. A touch is
  * considered equal only if the track ID, X coordinate, Y coordinate, and
  * touch size are all identical. X and Y will be considered the same if the
- * delta is less than or equal to @ref CTP_TOUCH_MOVEMENT_THRESHOLD
+ * delta is less than or equal to movement_threshold set by the filter. Size
+ * will be considered the same if the delta is less then the size threshold set
+ * in the filter.
  *
  * @param[in] a Pointer to the first touch point (usually the cached state).
  * @param[in] b Pointer to the second touch point (usually the new hardware
  * read).
+ * @param[in] filter Pointer to the software filter params
  * @return true if no changes were detected; false if any value has shifted.
  */
-bool are_touches_equal(const ctp_touch_t* const a, const ctp_touch_t* const b);
+bool are_touches_equal(const ctp_touch_t* const a, const ctp_touch_t* const b,
+                       const ctp_touch_filter_t* const filter);
 
 /**
  * @brief Copies coordinate and size data from one touch point to another.

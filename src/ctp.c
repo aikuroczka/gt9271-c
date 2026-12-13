@@ -101,6 +101,26 @@ static ctp_error_t validate_plat(const ctp_platform_interface_t* const plat) {
   return CTP_ERROR_NONE;
 }
 
+static void ctp_resolve_filter(ctp_device_t* const ctp,
+                               const ctp_touch_filter_t* const filter) {
+  if (filter == NULL) {
+    ctp->filter.max_touch_size = CTP_DEFAULT_MAX_TOUCH_SIZE;
+    ctp->filter.min_touch_size = CTP_DEFAULT_MIN_TOUCH_SIZE;
+    ctp->filter.touch_movement_threshold = CTP_DEFAULT_TOUCH_MOVEMENT_THRESHOLD;
+    ctp->filter.size_change_threshold = CTP_DEFAULT_SIZE_CHANGE_THRESHOLD;
+    ctp->filter.allow_origin_touches = CTP_DEFAULT_ALLOW_ORIGIN_TOUCHES;
+    ctp->filter.allow_exceed_bounds_touches = CTP_DEFAULT_ALLOW_EXCEED_BOUNDS;
+    return;
+  }
+
+  ctp->filter.max_touch_size = filter->max_touch_size;
+  ctp->filter.min_touch_size = filter->min_touch_size;
+  ctp->filter.touch_movement_threshold = filter->touch_movement_threshold;
+  ctp->filter.size_change_threshold = filter->size_change_threshold;
+  ctp->filter.allow_origin_touches = filter->allow_origin_touches;
+  ctp->filter.allow_exceed_bounds_touches = filter->allow_exceed_bounds_touches;
+}
+
 static ctp_error_t ctp_get_x_cord_resolution(const ctp_device_t* const ctp,
                                              uint16_t* const x_cord_res) {
   if ((ctp == NULL) || (x_cord_res == NULL)) {
@@ -313,15 +333,13 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
   const uint_least8_t max_touch = ctp->max_touch_points > CTP_MAX_TOUCH_POINTS
                                       ? CTP_MAX_TOUCH_POINTS
                                       : ctp->max_touch_points;
-  const uint16_t min_size = ctp->min_touch_size;
-  const uint16_t max_size = ctp->max_touch_size;
   for (uint_least8_t i = 0; i < touch_point_count; i++) {
     ctp_touch_t pt;
     parse_data_into_touch(&pt, &ctp->rx_buf[i * CTP_BYTES_PER_TOUCH]);
 
     uint_least8_t idx = pt.track_id;
     if ((idx >= max_touch) ||
-        !is_touch_valid(&pt, max_x, max_y, min_size, max_size)) {
+        !is_touch_valid(&pt, &ctp->filter, max_x, max_y)) {
       continue;
     }
     ctp->touch_list.count++;
@@ -337,7 +355,7 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
       slot->is_touched = true;
       slot->event = CTP_EVENT_START;
       *has_change_occurred = true;
-    } else if (!are_touches_equal(slot, &pt)) {
+    } else if (!are_touches_equal(slot, &pt, &ctp->filter)) {
       // Existing touch moved or changed
       copy_touch(slot, &pt);
       slot->event = CTP_EVENT_MOVE;
@@ -441,6 +459,8 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
       return err;
     }
   }
+
+  ctp_resolve_filter(ctp, config->filter);
 
   uint16_t x_cord_res = 0;
   err = ctp_get_x_cord_resolution(ctp, &x_cord_res);

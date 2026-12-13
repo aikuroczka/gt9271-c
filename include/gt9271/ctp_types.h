@@ -106,11 +106,58 @@ typedef struct ctp_touch_list_t {
 } ctp_touch_list_t;
 
 /**
+ * @brief Software filter configuration for touch validation.
+ * @details Passed to ctp_initialize() via ctp_config_t.filter. Values are
+ * copied into the device context at init; later changes to this struct have
+ * no effect. Pass NULL to use compile-time defaults.
+ */
+typedef struct ctp_touch_filter_t {
+  /**
+   * @brief Maximum allowable size for touch point. Can be used to block `palm`
+   * type touches. Set 0 to disable.
+   */
+  uint16_t max_touch_size;  ///< Max valid touch area (0 = disable)
+
+  /** @brief Minimum allowable size for touch point. Can be be used to filter
+   * out implausible or non-finger type touches. Set 0 to disable.
+   */
+  uint16_t min_touch_size;  ///< Min valid touch area (0 = disable)
+
+  /**
+   * @brief Movement deadband in pixels. A MOVE event is generated only when the
+   * X or Y delta exceeds this value. Zero means no deadband: any
+   * movement generates a MOVE event.
+   */
+  uint16_t touch_movement_threshold;
+
+  /**
+   * @brief Size deadband in pixels. A MOVE event is generated only when the
+   * size delta exceeds this value. Zero means no deadband: any
+   * change in size generates a MOVE event.
+   */
+  uint16_t size_change_threshold;
+
+  /**
+   * @brief Disabled filter for implausible origin touches. False does not allow
+   * touches at (0,0) which would be a common potential noise generated touch
+   * point. True allows touches at the origin.
+   */
+  bool allow_origin_touches;
+
+  /**
+   * @brief Disabled filter for touches whose points exceed the dimensions of
+   * the screen bounds as derived from device settings.
+   */
+  bool allow_exceed_bounds_touches;
+} ctp_touch_filter_t;
+
+/**
  * @brief Configuration parameters used during device initialization.
  */
 typedef struct ctp_config_t {
   const ctp_platform_interface_t* const
       plat;  ///< Pointer to the PAL implementation
+  const ctp_touch_filter_t* const filter;  ///< NULL = use defaults
   const uint_least8_t* const
       config_array;  ///< Pointer to manufacturer config blob
   const uint_least8_t
@@ -138,9 +185,10 @@ typedef enum ctp_device_state_t {
  * the current state of the hardware and the results of the most recent poll.
  */
 typedef struct ctp_device_t {
-  const ctp_config_t* config;   ///< Reference to the configuration used at init
-  ctp_touch_list_t touch_list;  ///< Cached touch data and events
+  const ctp_config_t* config;  ///< Reference to the configuration used at init
+  ctp_touch_filter_t filter;   ///< filter params fed in from config
   ctp_device_state_t state;
+  ctp_touch_list_t touch_list;  ///< Cached touch data and events
   uint16_t width;   ///< number of pixels wide valid area is, read from config
   uint16_t height;  ///< number of pixels high valid area is, read from config
   uint_least8_t i2c_addr;          ///< Active 7-bit I2C address
