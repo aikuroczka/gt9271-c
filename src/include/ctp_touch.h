@@ -40,7 +40,6 @@
  * release event is processed.
  *
  * @param[out] touch Pointer to the touch point structure to be cleared.
- * @pre touch must not be NULL.
  * @post touch->is_touched will be false and all numeric values set to 0.
  */
 void ctp_clear_touch(ctp_touch_t* const touch);
@@ -53,7 +52,6 @@ void ctp_clear_touch(ctp_touch_t* const touch);
  * previous sessions.
  *
  * @param[out] touch_list Pointer to the touch list structure to be cleared.
- * @pre touch_list must not be NULL.
  * @post touch_list->count will be 0 and all slots will be inactive.
  */
 void ctp_clear_touch_event_list(ctp_touch_list_t* const touch_list);
@@ -108,7 +106,6 @@ bool are_touches_equal(const ctp_touch_t* const a, const ctp_touch_t* const b,
  *
  * @param[out] dest Pointer to the destination touch point.
  * @param[in] src Pointer to the source touch point containing new data.
- * @pre Both dest and src must not be NULL.
  */
 void copy_touch(ctp_touch_t* const dest, const ctp_touch_t* const src);
 
