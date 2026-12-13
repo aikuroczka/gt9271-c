@@ -238,11 +238,8 @@ ctp_error_t ctp_clear_all_events(ctp_device_t* const ctp) {
 
 bool ctp_get_next_event(ctp_device_t* const ctp, ctp_touch_t* const pt) {
   ctp_error_t err = validate_state(ctp, CTP_STATE_REQUIREMENT_READY);
-  if (err != CTP_ERROR_NONE) {
-    return err;
-  }
-  if (pt == NULL) {
-    return CTP_ERROR_NULL_PTR;
+  if ((err != CTP_ERROR_NONE) || (pt == NULL)) {
+    return false;
   }
 
   // Loop through the touch list starting from the last saved index

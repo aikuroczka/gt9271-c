@@ -33,6 +33,39 @@
 extern "C" {
 #endif
 
+/* ==========================================================================
+   TUNING HEURISTICS
+   ========================================================================== */
+
+/**
+ * @brief Default maximum touch size for software filter
+ */
+#define CTP_DEFAULT_MAX_TOUCH_SIZE (100U)
+
+/**
+ * @brief Default minimum touch size for software filter
+ */
+#define CTP_DEFAULT_MIN_TOUCH_SIZE (5U)
+
+/**
+ * @brief Default movement deadband threshold for software filter
+ */
+#define CTP_DEFAULT_TOUCH_MOVEMENT_THRESHOLD (5U)
+
+/**
+ * @brief Default size deadband threshold for software filter
+ */
+#define CTP_DEFAULT_SIZE_CHANGE_THRESHOLD (3U)
+
+/**
+ * @brief Default boolean to allow touches at (0,0) for software filter
+ */
+#define CTP_DEFAULT_ALLOW_ORIGIN_TOUCHES (false)
+
+/**
+ * @brief Default boolean to allow touches > (width,height) for software filter
+ */
+#define CTP_DEFAULT_ALLOW_EXCEED_BOUNDS (false)
 
 /* ==========================================================================
    HARDWARE CONSTANTS (Fixed by GT9271 Specification)
