@@ -94,8 +94,6 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
  * copied.
  * @return true if an event was returned; false if all pending events have been
  * consumed.
- * @pre @ref ctp_check_for_change() must have been called and returned
- * has_change_occurred = true.
  */
 bool ctp_get_next_event(ctp_device_t* const ctp, ctp_touch_t* const pt);
 
