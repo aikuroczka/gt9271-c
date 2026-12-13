@@ -389,6 +389,11 @@ ctp_error_t ctp_enter_sleep(ctp_device_t* const ctp) {
   hal_prepare_for_sleep(ctp->config->plat);
   uint_least8_t write_data = CTP_COMMAND_OFF_SCREEN;
   err = i2c_write_reg(ctp, CTP_REG_COMMAND, &write_data, 1);
+  if (err != CTP_ERROR_NONE) {
+    hal_wake_from_sleep(ctp->config->plat);
+    return err;
+  }
+
   ctp->config->plat->gpio_set_input(ctp->config->plat->pin_int);
   ctp->state = CTP_DEVICE_STATE_ASLEEP;
   return CTP_ERROR_NONE;
