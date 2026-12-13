@@ -18,8 +18,12 @@
  * @file ctp_defs.h
  * @brief Global constants and hardware limits for the GT9271 driver.
  * @details This file contains the fixed constraints of the GT9271 hardware,
- * panel-specific geometry, and software tuning parameters used for noise
- * filtering.
+ * software-defined max touch point setting, and default software tuning
+ * parameters used for noise filtering.
+ *
+ * @warning Modifying values in the HARDWARE CONSTANTS section will likely
+ * break driver functionality. Only modify values in the USER ADJUSTABLE and
+ * TUNING HEURISTICS sections if you understand the implications.
  */
 
 #ifndef CTP_DEFS_H
@@ -34,19 +38,28 @@ extern "C" {
    HARDWARE CONSTANTS (Fixed by GT9271 Specification)
    ========================================================================== */
 
-/** @brief Required configuration length based on register range 0x8047 to
- * 0x8100. */
-#define CTP_CONFIG_REQUIRED_LEN (186U)
-
 /** @brief Maximum number of simultaneous touch points supported by the
- * hardware. */
+ * hardware.
+ *  @details This is a fixed hardware constraint of the GT9271. The driver
+ * always reads and tracks up to this many touches. Do not reduce this value
+ * unless you understand that touches beyond this limit will be lost.
+ */
 #define CTP_MAX_TOUCH_POINTS (10U)
 
+/** @brief Required configuration length based on register range 0x8047 to
+ * 0x8100.
+ * @warning Do not change this value
+ */
+#define CTP_CONFIG_REQUIRED_LEN (186U)
+
 /** @brief Size in bytes of a single touch point record in the status registers.
+ * @warning Do not change this value.
  */
 #define CTP_BYTES_PER_TOUCH (8U)
 
-/** @brief Total buffer size required to read all possible touch points. */
+/** @brief Total buffer size required to read all possible touch points.
+ * @warning Do not change this value.
+ */
 #define CTP_MAX_TOUCH_DATA_BYTES (CTP_MAX_TOUCH_POINTS * CTP_BYTES_PER_TOUCH)
 
 #ifdef __cplusplus
