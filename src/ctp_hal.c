@@ -149,6 +149,9 @@ static uint_least8_t config_compute_checksum(const uint_least8_t* const buf,
 
 bool ctp_hal_is_config_crc_valid(const uint_least8_t* const config_array,
                                  const uint_least8_t config_array_len) {
+  if ((config_array == NULL) || (config_array_len < 2U)) {
+    return false;
+  }
   uint_least8_t crc = config_compute_checksum(config_array, config_array_len);
   if (crc != config_array[CTP_REG_CONFIG_CRC - CTP_REG_CONFIG_DATA]) {
     return false;
