@@ -30,7 +30,7 @@ extern "C" {
  * @brief The current version of the GT9271 driver.
  * @note This value is updated automatically during releases
  */
-#define CTP_VERSION "0.2.0"
+#define CTP_VERSION "1.0.0"
 
 #ifdef __cplusplus
 }
