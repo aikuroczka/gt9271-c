@@ -59,14 +59,14 @@ typedef void (*ctp_gpio_config_output_t)(const uint16_t pin);
  * @param[in] reg_buf Buffer containing the register address(es).
  * @param[in] reg_bug_len Length of the register buffer.
  * @param[in] data_buf Buffer containing the data to be written.
- * @param[in] data_but_len Length of the data buffer.
+ * @param[in] data_buf_len Length of the data buffer.
  * @return true if the write was successful (ACK received); false otherwise.
  */
 typedef bool (*ctp_i2c_write_t)(const uint_least8_t addr,
                                 const uint_least8_t* const reg_buf,
                                 const uint_least8_t reg_bug_len,
                                 const uint_least8_t* const data_buf,
-                                const uint_least8_t data_but_len);
+                                const uint_least8_t data_buf_len);
 
 /**
  * @brief I2C Read: Sends a header (reg address) as write function and then
@@ -74,7 +74,7 @@ typedef bool (*ctp_i2c_write_t)(const uint_least8_t addr,
  *
  * The implementation should consist of the following:
  * START -> ADDR + W -> send reg_bug_len bytes from TX_REG_BUF -> REPEAT START
- * -> ADDR + R -> read rx_len bytes into data_buf -> STOP
+ * -> ADDR + R -> read rx_len bytes into rx_buf -> STOP
  *
  * There is an inconsistency in the documentation in which it shows a STOP then
  * START between write and read in the image but says REPEAT START in the text.
