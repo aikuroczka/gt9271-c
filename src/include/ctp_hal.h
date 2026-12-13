@@ -59,17 +59,18 @@ ctp_error_t i2c_write_reg(const ctp_device_t* const ctp, const uint16_t reg,
                           const uint_least8_t len);
 
 /**
- * @brief Clears the user-provided ISR flag to acknowledge the interrupt.
+ * @brief Syncs user-provided ISR counter to the internal counter
  * @param ctp Pointer to device context.
  */
 void clear_isr_flag(ctp_device_t* const ctp);
 
 /**
  * @brief High-level check for an ISR event including synchronization delay.
- * @details This function checks for an ISR event, clears it, and applies the
- * required hardware synchronization delay (50us) to ensure registers are
- * updated.
- * @return true if a valid interrupt occurred; false otherwise.
+ * @details This function checks for an ISR event, syncs it with internal
+ * counter, and applies the required hardware synchronization delay (50us) to
+ * ensure registers are updated.
+ * @return true if a valid interrupt occurred or if no interrupt was set; false
+ * otherwise.
  */
 bool has_isr_event_occurred(ctp_device_t* const ctp);
 

@@ -63,8 +63,9 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
  *
  * This function checks the hardware status register. If new data is available,
  * it reads the coordinate block and updates the internal event list. If an
- * interrupt has been defined then this function will use the state of that
- * boolean to trigger reads and will reset the ISR variable.
+ * interrupt has been defined then this function will compare that counter value
+ * to the handle's internal counter to trigger reads and will equate the
+ * internal counter to the external ISR variable.
  *
  * @param[in,out] ctp Pointer to device handler.
  * @param[out] has_change_occurred Set to true if at least one touch event
