@@ -35,42 +35,59 @@ extern "C" {
 #endif
 
 /**
- * @brief Driver error codes for precise failure diagnosis.
+ * @brief Driver error codes.
+ * @details Grouped by category. Values are explicit for ABI stability;
+ * do not reorder existing entries. New codes append within their group.
  */
 typedef enum ctp_error_t {
-  CTP_ERROR_NONE = 0,          ///< Operation completed successfully
-  CTP_ERROR_HANDLER_IS_NULL,   ///< Device context pointer is NULL
-  CTP_ERROR_CONFIG_IS_NULL,    ///< Device config pointer is NULL
-  CTP_ERROR_PLAT_IS_NULL,      ///< Platform interface pointer is NULL
-  CTP_ERROR_PLAT_FUNCTS_NULL,  ///< Platform contains functions that are NULL
-  CTP_ERROR_PLAT_PINS_NOT_UNIQUE,  ///< Platform pins are equal to each other
-  CTP_ERROR_NULL_PTR,              ///< A required data buffer pointer is NULL
-  CTP_ERROR_NOT_INITIALIZED,       ///< Function called before ctp_initialize()
-  CTP_ERROR_ATTEMPT_WRITE_READ_ONLY_REG,  ///< Attempted to write to a read-only
-                                          ///< register
-  CTP_ERROR_ATTEMPT_READ_WRITE_ONLY_REG,  ///< Attempted to read from a
-                                          ///< write-only register
-  CTP_ERROR_CONFIG_NOT_SENT,  ///< Configuration was not uploaded to the device
-  CTP_ERROR_CONFIG_INVALID,   ///< Provided config array is NULL, wrong length,
-                              ///< or incorrect CRC
-  CTP_ERROR_CONFIG_NOT_APPLIED,     ///< Entire config was not written correctly
-  CTP_ERROR_CONFIG_RAW_CHECK_FAIL,  ///< Read-back verification of config failed
-  CTP_ERROR_DEFS_INVALID,  ///< Internal definition mismatch (e.g., buffer size)
-  CTP_ERROR_COMM_TEST_FAIL,  ///< Device did not respond to basic communication
-                             ///< test
-  CTP_ERROR_EXCEED_MAX_TOUCH_COUNT,  ///< Requested touch count exceeds hardware
-                                     ///< limit
-  CTP_ERROR_TOUCH_COUNT_ZERO,        ///< Touch count cannot be set to zero
-  CTP_ERROR_INDEX_OOB_ATTEMPT,       ///< Index provided is out of array bounds
-  CTP_ERROR_I2C,        ///< Low-level I2C communication failure (NACK/Timeout)
-  CTP_ERROR_TIMEOUT,    ///< Hardware failed to respond within the time limit
-  CTP_ERROR_IS_ASLEEP,  ///< Attempted function call before waking device
-  CTP_ERROR_IS_NOT_ASLEEP,      ///< Attempted wake before putting to sleep
-  CTP_ERROR_ESD_CHECK_FAIL,     ///< Written and read value to ESD reg did not
-                                ///< match
-  CTP_ERROR_BUF_LEN_TOO_SMALL,  ///< provided buffer length is insufficient
-  CTP_ERROR_EVENTS_PENDING,     ///< Attempted to perform a new check without
-                                ///< clearing the event buffer
+  /* ------------------------------------------------------------------
+     Success
+     ------------------------------------------------------------------ */
+  CTP_ERROR_NONE = 0,
+
+  /* ------------------------------------------------------------------
+     API entry validation (caller passed bad arguments or wrong state)
+     ------------------------------------------------------------------ */
+  CTP_ERROR_HANDLER_IS_NULL = 10,       ///< Device context pointer is NULL
+  CTP_ERROR_CONFIG_IS_NULL = 11,        ///< Config pointer is NULL
+  CTP_ERROR_PLAT_IS_NULL = 12,          ///< Platform interface pointer is NULL
+  CTP_ERROR_PLAT_FUNCTS_NULL = 13,      ///< Platform contains NULL callbacks
+  CTP_ERROR_PLAT_PINS_NOT_UNIQUE = 14,  ///< pin_int == pin_reset
+  CTP_ERROR_NULL_PTR = 15,              ///< Required buffer pointer is NULL
+  CTP_ERROR_BUF_LEN_TOO_SMALL = 16,     ///< Buffer length insufficient
+  CTP_ERROR_NOT_INITIALIZED = 17,       ///< Called before ctp_initialize()
+
+  /* ------------------------------------------------------------------
+     State machine violations
+     ------------------------------------------------------------------ */
+  CTP_ERROR_IS_ASLEEP = 20,       ///< Operation requires READY state
+  CTP_ERROR_IS_NOT_ASLEEP = 21,   ///< Operation requires ASLEEP state
+  CTP_ERROR_EVENTS_PENDING = 22,  ///< Events not drained before poll
+
+  /* ------------------------------------------------------------------
+     Configuration
+     ------------------------------------------------------------------ */
+  CTP_ERROR_CONFIG_INVALID = 30,  ///< Array NULL, wrong length, or bad CRC
+  CTP_ERROR_CONFIG_RAW_CHECK_FAIL = 31,  ///< Read-back verification failed
+
+  /* ------------------------------------------------------------------
+     Hardware / bus
+     ------------------------------------------------------------------ */
+  CTP_ERROR_I2C = 40,  ///< I2C failure (NACK or timeout)
+  CTP_ERROR_ATTEMPT_WRITE_READ_ONLY_REG = 43,
+  CTP_ERROR_ATTEMPT_READ_WRITE_ONLY_REG = 44,
+  CTP_ERROR_ESD_CHECK_FAIL = 45,  ///< ESD readback mismatch
+
+  /* ------------------------------------------------------------------
+     Parameter / logic
+     ------------------------------------------------------------------ */
+  CTP_ERROR_EXCEED_MAX_TOUCH_COUNT = 50,  ///< Touch count > hardware max
+  CTP_ERROR_TOUCH_COUNT_ZERO = 51,        ///< Touch count is zero
+
+  /* ------------------------------------------------------------------
+     Internal / definition
+     ------------------------------------------------------------------ */
+  CTP_ERROR_DEFS_INVALID = 60  ///< Internal mismatch (buffer size, etc.)
 } ctp_error_t;
 
 /**
