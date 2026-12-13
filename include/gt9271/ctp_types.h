@@ -118,8 +118,18 @@ typedef struct ctp_touch_t {
  */
 typedef struct ctp_touch_list_t {
   ctp_touch_t touch[CTP_MAX_TOUCH_POINTS];  ///< Array of touch point records
-  uint_least8_t count;       ///< Number of active touches reported by hardware
-  uint_least8_t key_status;  ///< Raw bitmask of configured touch keys
+  uint_least8_t count;  ///< Valid active touches from last poll
+
+  /**
+   * @brief Raw "large area detect" flag from status register bit 6.
+   *
+   * @note The GT9271 Rev.00 datasheet defines this bit without specifying
+   *       the trigger condition. Empirically it appears to assert on touches
+   *       exceeding a size threshold, but this is unverified. Exposed as a
+   *       raw flag with no interpretation. Verify against your panel before
+   *       relying on it.
+   */
+  bool large_detect;
 } ctp_touch_list_t;
 
 /**

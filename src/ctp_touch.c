@@ -54,7 +54,7 @@ void ctp_clear_touch_event_list(ctp_touch_list_t* const touch_list) {
   }
 
   touch_list->count = 0;
-  touch_list->key_status = 0;
+  touch_list->large_detect = false;
 }
 
 bool is_touch_valid(const ctp_touch_t* const touch,

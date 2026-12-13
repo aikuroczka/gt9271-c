@@ -253,7 +253,8 @@ ctp_error_t get_two_byte_reg_data(const ctp_device_t* const ctp,
 
 ctp_error_t ctp_read_status(const ctp_device_t* const ctp,
                             bool* const has_new_data,
-                            uint_least8_t* const touch_points) {
+                            uint_least8_t* const touch_points,
+                            bool* const large_detect) {
   uint_least8_t status = 0;
   ctp_error_t err = i2c_read_reg(ctp, CTP_REG_STATUS, &status, 1);
   if (err != CTP_ERROR_NONE) {
@@ -262,6 +263,7 @@ ctp_error_t ctp_read_status(const ctp_device_t* const ctp,
 
   *has_new_data = (status & CTP_STATUS_DATA_FLAG) != 0;
   *touch_points = (status & CTP_STATUS_TOUCH_MASK);
+  *large_detect = (status & CTP_STATUS_LARGE_DETECT) ? true : false;
 
   /* GT9271 Protocol: The status flag must be cleared by writing 0x00 to the
    * register */

@@ -308,8 +308,10 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
   }
 
   bool has_new_data = 0;
+  bool has_large_detect = false;
   uint_least8_t touch_point_count = 0;
-  err = ctp_read_status(ctp, &has_new_data, &touch_point_count);
+  err = ctp_read_status(ctp, &has_new_data, &touch_point_count,
+                        &has_large_detect);
   if ((err != CTP_ERROR_NONE) || (has_new_data == false)) {
     return err;
   }
@@ -329,6 +331,7 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
   }
 
   ctp->touch_list.count = 0;
+  ctp->touch_list.large_detect = has_large_detect;
   uint_least16_t touch_id_located_record = 0;
   const uint16_t max_x = ctp->width;
   const uint16_t max_y = ctp->height;

@@ -93,11 +93,13 @@ ctp_error_t get_two_byte_reg_data(const ctp_device_t* const ctp,
  * @param[in] ctp Pointer to device context.
  * @param[out] has_new_data Set to true if CTP_STATUS_DATA_FLAG is set.
  * @param[out] touch_points Number of active touch points reported by the chip.
+ * @param[out] large_detect Raw status bit 6; semantics unverified
  * @return CTP_ERROR_NONE on success,otherwise error code
  */
 ctp_error_t ctp_read_status(const ctp_device_t* const ctp,
                             bool* const has_new_data,
-                            uint_least8_t* const touch_points);
+                            uint_least8_t* const touch_points,
+                            bool* const large_detect);
 
 /**
  * @brief Sets the physical state of the RESET pin.
