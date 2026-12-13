@@ -63,15 +63,12 @@
 
 /** @brief Firmware version (2 bytes, HEX). */
 #define CTP_REG_FW_VERSION (0x8144U)
-#define CTP_REG_FW_VERSION_SIZE (2U)
 
 /** @brief X-coordinate resolution (2 bytes, HEX). */
 #define CTP_REG_X_CORD_RES (0x8146U)
-#define CTP_REG_X_CORD_RES_SIZE (2U)
 
 /** @brief Y-coordinate resolution (2 bytes, HEX). */
 #define CTP_REG_Y_CORD_RES (0x8148U)
-#define CTP_REG_Y_CORD_RES_SIZE (2U)
 
 /** @brief Vendor identification ID. */
 #define CTP_REG_VENDOR_ID (0x814AU)
