@@ -1,196 +1,319 @@
 /**
  * @file arduino_basic.cpp
  * @brief Basic integration example for the GT9271 driver on Arduino.
- * @details This example demonstrates how to implement the PAL and use the
- * event-driven API to track touch points in real-time.
+ * @details Demonstrates PAL implementation and event-driven touch processing.
  */
 
 #include <Arduino.h>
 #include <Wire.h>
 #include <gt9271/ctp.h>
 #include <gt9271/ctp_default_config.h>
+#include <gt9271/ctp_defs.h>
 #include <gt9271/ctp_version.h>
 
-/* --- Hardware Configuration --- */
-#define CTP_INTERRUPT_PIN (3U)  // Do NOT place external pull-up
-#define CTP_RESET_PIN (2U)      // Requires 10kOhm external pull-up
-
 /* ==========================================================================
-   PLATFORM ABSTRACTION LAYER (PAL) IMPLEMENTATION
+   Hardware configuration
    ========================================================================== */
 
-void platform_delay_us(const uint32_t delay_us) { delayMicroseconds(delay_us); }
+#define CTP_INTERRUPT_PIN (3U) /* Do NOT place external pull-up */
+#define CTP_RESET_PIN (2U)     /* Requires external 10kOhm pull-up */
 
-bool platform_read(const uint16_t pin) { return (digitalRead(pin) == HIGH); }
+#define I2C_WIRE_BUFFER_SIZE (32U)
+#define I2C_MAX_DATA_CHUNK \
+  (I2C_WIRE_BUFFER_SIZE - 2U) /* Minus 2 for reg bytes */
 
-void set_pin_input(const uint16_t pin) { pinMode(pin, INPUT); }
+/* ==========================================================================
+   Global state
+   ========================================================================== */
 
-void set_pin_output(const uint16_t pin) { pinMode(pin, OUTPUT); }
+volatile uint_least8_t g_ctp_isr_counter = 0;
+ctp_device_t g_ctp;
 
-void platform_write(const uint16_t pin, const bool is_high) {
+/* ==========================================================================
+   PAL implementation
+   ========================================================================== */
+
+static void platform_delay_us(const uint32_t delay_us) {
+  delayMicroseconds(delay_us);
+}
+
+static void platform_set_pin_input(const uint16_t pin) { pinMode(pin, INPUT); }
+
+static void platform_set_pin_output(const uint16_t pin) {
+  pinMode(pin, OUTPUT);
+}
+
+static void platform_gpio_write(const uint16_t pin, const bool is_high) {
   digitalWrite(pin, is_high ? HIGH : LOW);
 }
 
-bool i2c_write(const uint16_t addr, const uint_least8_t* const reg_buf,
-               const uint16_t reg_bug_len, const uint_least8_t* const data_buf,
-               const uint16_t data_but_len) {
-  Wire.beginTransmission((int)addr);
-  for (uint16_t i = 0; i < reg_bug_len; i++) {
-    Wire.write(reg_buf[i]);
+/**
+ * @brief I2C write using Arduino Wire.
+ * @details Chunks writes if data exceeds the Wire buffer. The GT9271 register
+ * address is advanced by the data offset for each chunk.
+ */
+static bool platform_i2c_write(const uint_least8_t addr,
+                               const uint_least8_t* const reg_buf,
+                               const uint_least8_t reg_buf_len,
+                               const uint_least8_t* const data_buf,
+                               const uint_least8_t data_buf_len) {
+  uint16_t reg_addr;
+  uint16_t offset = 0;
+  int error;
+
+  if ((reg_buf == NULL) || (data_buf == NULL)) {
+    return false;
   }
-  for (uint16_t i = 0; i < data_but_len; i++) {
-    Wire.write(data_buf[i]);
+
+  if (reg_buf_len != 2) {
+    return false;
   }
 
-  int error = Wire.endTransmission();
-  if (error == 0) return true;
+  reg_addr = (uint16_t)(((uint16_t)reg_buf[0] << 8) | (uint16_t)reg_buf[1]);
 
-  // Error logging for debugging hardware issues
-  if (error == 2)
-    Serial.println("I2C: NACK on Address");
-  else if (error == 3)
-    Serial.println("I2C: NACK on Data");
-  else
-    Serial.print("I2C Error: ");
-  Serial.println(error);
+  while (offset < (uint16_t)data_buf_len) {
+    uint16_t chunk_len = (uint16_t)data_buf_len - offset;
+    uint16_t target_addr = (uint16_t)(reg_addr + offset);
 
-  return false;
+    if (chunk_len > I2C_MAX_DATA_CHUNK) {
+      chunk_len = I2C_MAX_DATA_CHUNK;
+    }
+
+    Wire.beginTransmission((int)addr);
+    Wire.write((uint8_t)((target_addr >> 8) & 0xFFU));
+    Wire.write((uint8_t)(target_addr & 0xFFU));
+
+    for (uint16_t i = 0; i < chunk_len; i++) {
+      Wire.write(data_buf[offset + i]);
+    }
+
+    error = Wire.endTransmission();
+
+    if (error != 0) {
+      Serial.print("I2C write error: ");
+      Serial.println(error);
+      return false;
+    }
+
+    offset += chunk_len;
+  }
+
+  return true;
 }
 
-bool i2c_read(const uint16_t addr, const uint_least8_t* const tx_reg_buf,
-              const uint16_t tx_reg_buf_len, uint_least8_t* const rx_buf,
-              const uint16_t rx_len) {
+/**
+ * @brief I2C read using Arduino Wire.
+ * @details Uses STOP then START, which was verified to work with the GT9271.
+ */
+static bool platform_i2c_read(const uint_least8_t addr,
+                              const uint_least8_t* const tx_reg_buf,
+                              const uint_least8_t tx_reg_buf_len,
+                              uint_least8_t* const rx_buf,
+                              const uint_least8_t rx_len) {
+  uint16_t bytes_read_total = 0;
+
+  if ((tx_reg_buf == NULL) || (rx_buf == NULL)) {
+    return false;
+  }
+
   Wire.beginTransmission((int)addr);
-  for (uint16_t i = 0; i < tx_reg_buf_len; i++) {
+
+  for (uint_least8_t i = 0; i < tx_reg_buf_len; i++) {
     Wire.write(tx_reg_buf[i]);
   }
-  if (Wire.endTransmission() != 0) return false;
 
-  const uint8_t MAX_WIRE_BUFFER = 32;
-  uint8_t bytes_read_total = 0;
+  if (Wire.endTransmission() != 0) {
+    Serial.println("I2C register set failed");
+    return false;
+  }
 
-  while (bytes_read_total < rx_len) {
-    uint8_t remaining = rx_len - bytes_read_total;
-    int chunk_size =
-        (remaining > MAX_WIRE_BUFFER) ? MAX_WIRE_BUFFER : (int)remaining;
+  while (bytes_read_total < (uint16_t)rx_len) {
+    uint16_t remaining = (uint16_t)rx_len - bytes_read_total;
+    uint16_t chunk_size = remaining;
+    uint8_t bytes_received;
 
-    uint8_t bytes_received = Wire.requestFrom((int)addr, chunk_size);
-    if (bytes_received == 0) return false;
+    if (chunk_size > I2C_WIRE_BUFFER_SIZE) {
+      chunk_size = I2C_WIRE_BUFFER_SIZE;
+    }
+
+    Wire.requestFrom((int)addr, (int)chunk_size);
+    bytes_received = (uint8_t)Wire.available();
+
+    if (bytes_received == 0) {
+      Serial.println("I2C read timeout");
+      return false;
+    }
 
     for (uint8_t i = 0; i < bytes_received; i++) {
       rx_buf[bytes_read_total + i] = Wire.read();
     }
+
     bytes_read_total += bytes_received;
   }
+
   return true;
 }
 
 /* ==========================================================================
-   DRIVER CONFIGURATION
+   Driver configuration
    ========================================================================== */
 
-volatile bool g_has_ctp_isr_triggered = false;
-ctp_device_t g_ctp;
-
-const ctp_platform_interface_t g_ctp_plat = {.gpio_set_input = set_pin_input,
-                                             .gpio_set_output = set_pin_output,
-                                             .i2c_write = i2c_write,
-                                             .i2c_read = i2c_read,
-                                             .gpio_write = platform_write,
-                                             .gpio_read = platform_read,
-                                             .delay_usec = platform_delay_us,
-                                             .pin_reset = CTP_RESET_PIN,
-                                             .pin_int = CTP_INTERRUPT_PIN};
+const ctp_platform_interface_t g_ctp_plat = {
+    .gpio_set_input = platform_set_pin_input,
+    .gpio_set_output = platform_set_pin_output,
+    .i2c_write = platform_i2c_write,
+    .i2c_read = platform_i2c_read,
+    .gpio_write = platform_gpio_write,
+    .delay_usec = platform_delay_us,
+    .pin_reset = CTP_RESET_PIN,
+    .pin_int = CTP_INTERRUPT_PIN};
 
 const ctp_config_t g_ctp_config = {
     .plat = &g_ctp_plat,
+    .filter = NULL,
     .config_array = g_ctp_default_config,
     .config_array_length = g_ctp_default_config_len,
-    .isr_flag = &g_has_ctp_isr_triggered,
-    .default_max_touch_points = 10};
+    .isr_counter = &g_ctp_isr_counter,
+    .default_max_touch_points = 10,
+    .use_alt_i2c_addr = false,
+    .skip_config_write = false,
+};
 
-void ctp_interrupt() { g_has_ctp_isr_triggered = true; }
+static void ctp_interrupt() { g_ctp_isr_counter++; }
 
 /* ==========================================================================
-   MAIN APPLICATION
+   Application
    ========================================================================== */
+
+static void ctp_print_event(const ctp_touch_t* const pt) {
+  Serial.print("ID ");
+  Serial.print(pt->track_id);
+  Serial.print(" [");
+  Serial.print(pt->x);
+  Serial.print(",");
+  Serial.print(pt->y);
+  Serial.print("] ");
+
+  switch (pt->event) {
+    case CTP_EVENT_START:
+      Serial.print("TOUCHED");
+      break;
+
+    case CTP_EVENT_MOVE:
+      Serial.print("MOVED");
+      break;
+
+    case CTP_EVENT_RELEASE:
+      Serial.print("RELEASED");
+      break;
+
+    default:
+      Serial.print("UNKNOWN");
+      break;
+  }
+
+  Serial.print(" size=");
+  Serial.print(pt->size);
+  Serial.print(" touched=");
+  Serial.println(pt->is_touched ? "true" : "false");
+}
+
+static void ctp_service(void) {
+  bool has_change = false;
+  ctp_error_t err;
+
+  err = ctp_check_for_change(&g_ctp, &has_change);
+
+  if (err != CTP_ERROR_NONE) {
+    Serial.print("ctp_check_for_change error: ");
+    Serial.println((int)err);
+    return;
+  }
+
+  if (has_change == false) {
+    return;
+  }
+
+  Serial.print("Active touches: ");
+  Serial.println((int)ctp_get_touch_count(&g_ctp));
+
+  ctp_touch_t pt;
+
+  while (ctp_get_next_event(&g_ctp, &pt) == true) {
+    ctp_print_event(&pt);
+  }
+}
+
+static void ctp_initialize_or_retry(void) {
+  ctp_error_t err;
+
+  do {
+    err = ctp_initialize(&g_ctp, &g_ctp_config);
+
+    if (err == CTP_ERROR_NONE) {
+      break;
+    }
+
+    Serial.print("CTP init failed: ");
+    Serial.println((int)err);
+    delay(1000);
+  } while (true);
+}
 
 void setup() {
   Serial.begin(9600);
   Wire.begin();
-  Wire.setClock(400000);  // High-speed I2C for reduced latency
+  Wire.setClock(400000);
 
-  Serial.print("CTP Driver Version: ");
+  Serial.print("CTP driver version: ");
   Serial.println(CTP_VERSION);
 
-  ctp_error_t err = ctp_initialize(&g_ctp, &g_ctp_config);
-  while (err != CTP_ERROR_NONE) {
-    Serial.print("Init Fail: ");
-    Serial.println(err, DEC);
-    delay(1000);
-    err = ctp_initialize(&g_ctp, &g_ctp_config);
-  }
+  ctp_initialize_or_retry();
 
   attachInterrupt(digitalPinToInterrupt(CTP_INTERRUPT_PIN), ctp_interrupt,
-                  RISING);
-  Serial.print("Device Address: 0x");
+                  FALLING);
+
+  Serial.print("Device address: 0x");
   Serial.println(g_ctp.i2c_addr, HEX);
+
+  Serial.print("Panel width: ");
+  Serial.println(g_ctp.width);
+
+  Serial.print("Panel height: ");
+  Serial.println(g_ctp.height);
 }
-
-void ctp_service() {
-  bool has_change = false;
-  if (ctp_check_for_change(&g_ctp, &has_change) != CTP_ERROR_NONE) return;
-
-  if (has_change) {
-    Serial.print("Active Touches: ");
-    Serial.println(g_ctp.touch_list.count);
-
-    ctp_touch_t pt;
-    while (ctp_get_next_event(&g_ctp, &pt)) {
-      Serial.print("ID ");
-      Serial.print(pt.track_id);
-      Serial.print(" [");
-      Serial.print(pt.x);
-      Serial.print(",");
-      Serial.print(pt.y);
-      Serial.print("] ");
-
-      switch (pt.event) {
-        case CTP_EVENT_START:
-          Serial.print("TOUCHED");
-          break;
-        case CTP_EVENT_MOVE:
-          Serial.print("MOVED");
-          break;
-        case CTP_EVENT_RELEASE:
-          Serial.print("RELEASED");
-          break;
-        default:
-          Serial.print("UNKNOWN");
-          break;
-      }
-      Serial.print(" Size: ");
-      Serial.println(pt.size);
-    }
-  }
-}
-
-uint64_t time_sum = 0;
-uint32_t counter = 0;
 
 void loop() {
-  uint64_t start_time = micros();
-  ctp_service();
-  time_sum += (micros() - start_time);
+  static uint32_t loop_counter = 0;
+  static uint64_t time_sum_us = 0;
 
-  if (++counter >= 1000) {
-    // Cast to double to ensure floating point division for precision
-    double time_avg = (double)time_sum / 1000.0;
-    Serial.print("Avg Processing Time: ");
-    Serial.print(time_avg, 2);
+  const uint64_t start_us = micros();
+
+  ctp_service();
+
+  time_sum_us += (uint64_t)(micros() - start_us);
+  loop_counter++;
+
+  if (loop_counter >= 1000U) {
+    const double avg_us = (double)time_sum_us / 1000.0;
+
+    Serial.print("Average ctp_service time: ");
+    Serial.print(avg_us, 2);
     Serial.println(" us");
-    time_sum = 0;
-    counter = 0;
+
+    time_sum_us = 0;
+    loop_counter = 0;
+
+    /*
+     * Optional periodic ESD refresh. Adjust interval to your application.
+     *
+     ctp_error_t err = ctp_esd_refresh(&g_ctp);
+     if (err != CTP_ERROR_NONE) {
+         Serial.print("ESD refresh failed: ");
+         Serial.println((int)err);
+     }
+     */
   }
+
   delay(1);
 }
