@@ -170,6 +170,11 @@ typedef struct ctp_touch_filter_t {
 
 /**
  * @brief Configuration parameters used during device initialization.
+ * @note Lifetime requirements after ctp_initialize() returns:
+ * - config->plat must remain valid for the device's lifetime
+ * - config->isr_counter must remain valid if non-NULL
+ * File-scope or static storage satisfies both. Stack-allocated config in a
+ * setup/loop pattern does not.
  */
 typedef struct ctp_config_t {
   const ctp_platform_interface_t* const
