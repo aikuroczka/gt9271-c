@@ -205,11 +205,12 @@ typedef enum ctp_device_state_t {
 } ctp_device_state_t;
 
 /**
- * @brief Device context containing platform interface and cached device
- * states.
- * @details This structure acts as the primary handle for the driver. It
- * stores the current state of the hardware and the results of the most recent
- * poll.
+ * @brief Device context.
+ *
+ * @warning All member fields must not be modified by application code.
+ *          Doing so bypasses state validation and may cause undefined
+ *          behavior. ctp_initialize() overwrites all fields, so pre-existing
+ *          values in a reused device context are harmless.
  */
 typedef struct ctp_device_t {
   const ctp_config_t* config;  ///< Reference to the configuration used at init
