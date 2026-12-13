@@ -19,14 +19,15 @@
  * @brief Manufacturer-provided configuration for GT9271 panels.
  */
 
-#include <gt9271/ctp_default_config.h>
+#include "reference_config_800x480.h"
+
 #include <gt9271/ctp_defs.h>
 
 /**
  * @details Configuration block for 800x480 resolution.
  * Layout follows the GT9271 register map from 0x8047 to 0x8100.
  */
-const uint_least8_t g_ctp_default_config[] = {
+const uint_least8_t g_ctp_config_800x480[] = {
     0x00, 0x20, 0x03, 0xE0, 0x01, 0x0A, 0x0D, 0x00, 0x01, 0x0A, 0x28, 0x0F,
     0x50, 0x32, 0x03, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x8E, 0x2E, 0x88, 0x23, 0x21, 0x31, 0x0D, 0x00, 0x00,
@@ -44,8 +45,8 @@ const uint_least8_t g_ctp_default_config[] = {
     0x27, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x4E, 0x01};
 
-const uint_least8_t g_ctp_default_config_len =
-    (uint_least8_t)(sizeof(g_ctp_default_config));
+const uint_least8_t g_ctp_config_800x480_len =
+    (uint_least8_t)(sizeof(g_ctp_config_800x480));
 
-_Static_assert(CTP_CONFIG_REQUIRED_LEN == sizeof(g_ctp_default_config),
+_Static_assert(CTP_CONFIG_REQUIRED_LEN == sizeof(g_ctp_config_800x480),
                "config blob length does not match GT9271 register span");

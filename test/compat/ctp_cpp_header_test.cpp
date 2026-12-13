@@ -6,7 +6,6 @@
  */
 
 #include <gt9271/ctp.h>
-#include <gt9271/ctp_default_config.h>
 #include <gt9271/ctp_defs.h>
 #include <gt9271/ctp_platform.h>
 #include <gt9271/ctp_types.h>
@@ -52,12 +51,6 @@ static ctp_error_t (*const g_fn_esd_refresh)(const ctp_device_t*) =
     ctp_esd_refresh;
 
 /*
- * Force external data linkage
- */
-static const uint_least8_t* const g_config_array = g_ctp_default_config;
-static uint_least8_t g_config_length = g_ctp_default_config_len;
-
-/*
  * Macro usability in C++ constant-expression contexts.
  */
 static uint_least8_t g_rx_buf[CTP_MAX_TOUCH_POINTS * CTP_BYTES_PER_TOUCH];
@@ -70,8 +63,6 @@ int main() {
   (void)g_fn_get_next_event;
   (void)g_fn_clear_all_events;
   (void)g_fn_esd_refresh;
-  (void)g_config_array;
-  (void)g_config_length;
   (void)g_rx_buf;
 
   return 0;

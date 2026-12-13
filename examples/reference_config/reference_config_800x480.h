@@ -42,10 +42,10 @@ extern "C" {
  * have unknown consequences. If adjusting for a different panel, ensure the
  * checksum at the end of the block is updated accordingly.
  */
-extern const uint_least8_t g_ctp_default_config[];
+extern const uint_least8_t g_ctp_config_800x480[];
 
 /** @brief Length of the default manufacturer configuration array in bytes. */
-extern const uint_least8_t g_ctp_default_config_len;
+extern const uint_least8_t g_ctp_config_800x480_len;
 
 #ifdef __cplusplus
 }

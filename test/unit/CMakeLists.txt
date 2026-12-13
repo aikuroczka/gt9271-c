@@ -1,5 +1,6 @@
 add_executable(ctp_unit_tests
     ctp_unit_tests.c
+    test_config.c
 )
 
 target_link_libraries(ctp_unit_tests PRIVATE gt9271)

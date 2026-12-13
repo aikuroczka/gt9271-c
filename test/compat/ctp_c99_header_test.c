@@ -6,7 +6,6 @@
  */
 
 #include <gt9271/ctp.h>
-#include <gt9271/ctp_default_config.h>
 #include <gt9271/ctp_defs.h>
 #include <gt9271/ctp_platform.h>
 #include <gt9271/ctp_types.h>
@@ -48,19 +47,6 @@ static ctp_error_t (*const g_fn_esd_refresh)(const ctp_device_t*) =
     ctp_esd_refresh;
 
 /*
- * Force external data linkage. Done inside a function because
- * g_ctp_default_config_len is a runtime variable and cannot initialize
- * a file-scope static in C.
- */
-static void ctp_c99_symbol_checks(void) {
-  const uint_least8_t* const config_array = g_ctp_default_config;
-  const uint16_t config_length = g_ctp_default_config_len;
-
-  (void)config_array;
-  (void)config_length;
-}
-
-/*
  * Macro usability in contexts requiring integer constant expressions.
  */
 enum {
@@ -72,7 +58,6 @@ static uint_least8_t g_rx_buf[CTP_MAX_TOUCH_POINTS * CTP_BYTES_PER_TOUCH];
 
 int main(void) {
   ctp_c99_type_checks();
-  ctp_c99_symbol_checks();
 
   (void)g_fn_initialize;
   (void)g_fn_check_for_change;

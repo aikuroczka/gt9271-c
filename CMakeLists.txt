@@ -21,7 +21,6 @@ add_library(gt9271 STATIC
     src/ctp.c
     src/ctp_hal.c
     src/ctp_touch.c
-    src/ctp_default_config.c
 )
 
 target_compile_features(gt9271 PRIVATE c_std_11)

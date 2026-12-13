@@ -7,9 +7,10 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <gt9271/ctp.h>
-#include <gt9271/ctp_default_config.h>
 #include <gt9271/ctp_defs.h>
 #include <gt9271/ctp_version.h>
+
+#include "reference_config/reference_config_800x480.h"
 
 /* ==========================================================================
    Hardware configuration
@@ -171,8 +172,8 @@ const ctp_platform_interface_t g_ctp_plat = {
 const ctp_config_t g_ctp_config = {
     .plat = &g_ctp_plat,
     .filter = NULL,
-    .config_array = g_ctp_default_config,
-    .config_array_length = g_ctp_default_config_len,
+    .config_array = g_ctp_config_800x480,
+    .config_array_length = g_ctp_config_800x480_len,
     .isr_counter = &g_ctp_isr_counter,
     .default_max_touch_points = 10,
     .use_alt_i2c_addr = false,

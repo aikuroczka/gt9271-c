@@ -4,7 +4,6 @@
  */
 
 #include <gt9271/ctp.h>
-#include <gt9271/ctp_default_config.h>
 #include <gt9271/ctp_defs.h>
 #include <gt9271/ctp_platform.h>
 #include <gt9271/ctp_types.h>
@@ -12,6 +11,8 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+
+#include "test_config.h"
 
 /* -------------------------------------------------------------------------
  * Minimal test harness
@@ -289,9 +290,10 @@ static ctp_config_t mock_make_config(const ctp_platform_interface_t* const plat,
 
   if (skip_config_write == false) {
     if (arr == NULL) {
-      arr = g_ctp_default_config;
+      arr = g_ctp_test_config;
     }
-    len = (uint_least8_t)CTP_CONFIG_REQUIRED_LEN;
+
+    len = CTP_TEST_CONFIG_LENGTH;
   }
 
   return (ctp_config_t){.plat = plat,
@@ -335,8 +337,8 @@ static void test_initialize_with_config(void) {
   err = ctp_initialize(&dev, &config);
 
   TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
-  TEST_ASSERT(g_mock_config[1] == g_ctp_default_config[1]);
-  TEST_ASSERT(g_mock_config[184] == g_ctp_default_config[184]);
+  TEST_ASSERT(g_mock_config[1] == g_ctp_test_config[1]);
+  TEST_ASSERT(g_mock_config[184] == g_ctp_test_config[184]);
 }
 
 static void test_bad_config_crc(void) {
@@ -347,7 +349,7 @@ static void test_bad_config_crc(void) {
   ctp_error_t err;
 
   mock_reset();
-  memcpy(bad_config, g_ctp_default_config, sizeof(bad_config));
+  memcpy(bad_config, g_ctp_test_config, sizeof(bad_config));
   bad_config[1] ^= 0xFFU;
 
   memset(&dev, 0, sizeof(dev));
