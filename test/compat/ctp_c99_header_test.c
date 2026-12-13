@@ -21,6 +21,7 @@ static void ctp_c99_type_checks(void) {
   (void)sizeof(ctp_device_t);
   (void)sizeof(ctp_config_t);
   (void)sizeof(ctp_platform_interface_t);
+  (void)sizeof(ctp_touch_filter_t);
   (void)sizeof(ctp_touch_t);
   (void)sizeof(ctp_touch_list_t);
   (void)sizeof(ctp_error_t);

@@ -22,6 +22,8 @@ static void ctp_cpp_type_checks() {
   static_assert(sizeof(ctp_config_t) > 0, "ctp_config_t must be complete");
   static_assert(sizeof(ctp_platform_interface_t) > 0,
                 "ctp_platform_interface_t must be complete");
+  static_assert(sizeof(ctp_touch_filter_t) > 0,
+                "ctp_touch_filter_t must be complete");
   static_assert(sizeof(ctp_touch_t) > 0, "ctp_touch_t must be complete");
   static_assert(sizeof(ctp_touch_list_t) > 0,
                 "ctp_touch_list_t must be complete");

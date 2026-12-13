@@ -282,7 +282,8 @@ static ctp_platform_interface_t mock_make_platform(void) {
  */
 static ctp_config_t mock_make_config(const ctp_platform_interface_t* const plat,
                                      const uint_least8_t* const config_array,
-                                     const bool skip_config_write) {
+                                     const bool skip_config_write,
+                                     const ctp_touch_filter_t* const filter) {
   const uint_least8_t* arr = config_array;
   uint_least8_t len = 0;
 
@@ -294,14 +295,12 @@ static ctp_config_t mock_make_config(const ctp_platform_interface_t* const plat,
   }
 
   return (ctp_config_t){.plat = plat,
+                        .filter = filter,
                         .config_array = arr,
                         .config_array_length = len,
                         .default_max_touch_points = CTP_MAX_TOUCH_POINTS,
                         .use_alt_i2c_addr = false,
-                        .skip_config_write = skip_config_write,
-                        .max_touch_size = CTP_FILTER_USE_DEFAULT,
-                        .min_touch_size = CTP_FILTER_USE_DEFAULT,
-                        .touch_movement_threshold = CTP_FILTER_USE_DEFAULT};
+                        .skip_config_write = skip_config_write};
 }
 
 /* -------------------------------------------------------------------------
@@ -310,7 +309,7 @@ static ctp_config_t mock_make_config(const ctp_platform_interface_t* const plat,
 
 static void test_initialize_skip_config(void) {
   const ctp_platform_interface_t plat = mock_make_platform();
-  const ctp_config_t config = mock_make_config(&plat, NULL, true);
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, NULL);
   ctp_device_t dev;
   ctp_error_t err;
 
@@ -326,7 +325,7 @@ static void test_initialize_skip_config(void) {
 
 static void test_initialize_with_config(void) {
   const ctp_platform_interface_t plat = mock_make_platform();
-  const ctp_config_t config = mock_make_config(&plat, NULL, false);
+  const ctp_config_t config = mock_make_config(&plat, NULL, false, NULL);
   ctp_device_t dev;
   ctp_error_t err;
 
@@ -343,7 +342,7 @@ static void test_initialize_with_config(void) {
 static void test_bad_config_crc(void) {
   static uint_least8_t bad_config[CTP_CONFIG_REQUIRED_LEN];
   const ctp_platform_interface_t plat = mock_make_platform();
-  const ctp_config_t config = mock_make_config(&plat, bad_config, false);
+  const ctp_config_t config = mock_make_config(&plat, bad_config, false, NULL);
   ctp_device_t dev;
   ctp_error_t err;
 
@@ -360,7 +359,7 @@ static void test_bad_config_crc(void) {
 
 static void test_touch_start_move_release(void) {
   const ctp_platform_interface_t plat = mock_make_platform();
-  const ctp_config_t config = mock_make_config(&plat, NULL, true);
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, NULL);
   ctp_device_t dev;
   ctp_touch_t pt;
   ctp_error_t err;
@@ -417,7 +416,7 @@ static void test_touch_start_move_release(void) {
 
 static void test_pending_events_block_check(void) {
   const ctp_platform_interface_t plat = mock_make_platform();
-  const ctp_config_t config = mock_make_config(&plat, NULL, true);
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, NULL);
   ctp_device_t dev;
   ctp_error_t err;
   bool changed = false;
@@ -449,7 +448,7 @@ static void test_pending_events_block_check(void) {
 
 static void test_invalid_touch_not_counted(void) {
   const ctp_platform_interface_t plat = mock_make_platform();
-  const ctp_config_t config = mock_make_config(&plat, NULL, true);
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, NULL);
   ctp_device_t dev;
   ctp_error_t err;
   bool changed = true;
@@ -472,7 +471,7 @@ static void test_invalid_touch_not_counted(void) {
 
 static void test_esd_refresh(void) {
   const ctp_platform_interface_t plat = mock_make_platform();
-  const ctp_config_t config = mock_make_config(&plat, NULL, true);
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, NULL);
   ctp_device_t dev;
   ctp_error_t err;
 
@@ -489,7 +488,7 @@ static void test_esd_refresh(void) {
 
 static void test_sleep_state_machine(void) {
   const ctp_platform_interface_t plat = mock_make_platform();
-  const ctp_config_t config = mock_make_config(&plat, NULL, true);
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, NULL);
   ctp_device_t dev;
   ctp_error_t err;
   bool changed = false;
@@ -514,6 +513,262 @@ static void test_sleep_state_machine(void) {
 }
 
 /* -------------------------------------------------------------------------
+ * Filter tests
+ * ------------------------------------------------------------------------- */
+
+/**
+ * @brief max_touch_size = 0 must disable the filter, not reject everything.
+ * @details Regression test: a naive `size > max` check rejects all touches
+ * when max is zero.
+ */
+static void test_filter_disabled_max_size(void) {
+  const ctp_touch_filter_t filter = {.max_touch_size = 0, /* disabled */
+                                     .min_touch_size = 0, /* disabled */
+                                     .touch_movement_threshold = 0,
+                                     .size_change_threshold = 0,
+                                     .allow_origin_touches = false,
+                                     .allow_exceed_bounds_touches = false};
+
+  const ctp_platform_interface_t plat = mock_make_platform();
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, &filter);
+  ctp_device_t dev;
+  ctp_error_t err;
+  bool changed = true;
+
+  mock_reset();
+  memset(&dev, 0, sizeof(dev));
+
+  err = ctp_initialize(&dev, &config);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+
+  /* Size 500 exceeds the default max (100) but the filter is disabled. */
+  mock_set_touch_record(0, 0, 100, 200, 500);
+  mock_set_status(1);
+
+  err = ctp_check_for_change(&dev, &changed);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+  TEST_ASSERT(changed == true);
+  TEST_ASSERT_EQ(ctp_get_touch_count(&dev), 1);
+}
+
+/**
+ * @brief allow_origin_touches = true accepts (0,0) coordinates.
+ */
+static void test_filter_allow_origin_touches(void) {
+  const ctp_touch_filter_t filter = {
+      .max_touch_size = 100,
+      .min_touch_size = 5,
+      .touch_movement_threshold = 5,
+      .size_change_threshold = 3,
+      .allow_origin_touches = true, /* accept (0,0) */
+      .allow_exceed_bounds_touches = false};
+
+  const ctp_platform_interface_t plat = mock_make_platform();
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, &filter);
+  ctp_device_t dev;
+  ctp_error_t err;
+  bool changed = true;
+
+  mock_reset();
+  memset(&dev, 0, sizeof(dev));
+
+  err = ctp_initialize(&dev, &config);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+
+  mock_set_touch_record(0, 0, 0, 0, 30);
+  mock_set_status(1);
+
+  err = ctp_check_for_change(&dev, &changed);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+  TEST_ASSERT(changed == true);
+  TEST_ASSERT_EQ(ctp_get_touch_count(&dev), 1);
+}
+
+/**
+ * @brief Origin filter rejects (0,0) when allow_origin_touches is false.
+ */
+static void test_filter_reject_origin_touches(void) {
+  const ctp_platform_interface_t plat = mock_make_platform();
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, NULL);
+  ctp_device_t dev;
+  ctp_error_t err;
+  bool changed = true;
+
+  mock_reset();
+  memset(&dev, 0, sizeof(dev));
+
+  err = ctp_initialize(&dev, &config);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+
+  mock_set_touch_record(0, 0, 0, 0, 30);
+  mock_set_status(1);
+
+  err = ctp_check_for_change(&dev, &changed);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+  TEST_ASSERT(changed == false);
+  TEST_ASSERT_EQ(ctp_get_touch_count(&dev), 0);
+}
+
+/**
+ * @brief allow_exceed_bounds_touches = true accepts out-of-range coordinates.
+ */
+static void test_filter_allow_exceed_bounds(void) {
+  const ctp_touch_filter_t filter = {
+      .max_touch_size = 100,
+      .min_touch_size = 5,
+      .touch_movement_threshold = 5,
+      .size_change_threshold = 3,
+      .allow_origin_touches = false,
+      .allow_exceed_bounds_touches = true /* accept out-of-bounds */
+  };
+
+  const ctp_platform_interface_t plat = mock_make_platform();
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, &filter);
+  ctp_device_t dev;
+  ctp_error_t err;
+  bool changed = true;
+
+  mock_reset();
+  memset(&dev, 0, sizeof(dev));
+
+  err = ctp_initialize(&dev, &config);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+
+  /* x = 900 exceeds the mock panel width of 800. */
+  mock_set_touch_record(0, 0, 900, 200, 30);
+  mock_set_status(1);
+
+  err = ctp_check_for_change(&dev, &changed);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+  TEST_ASSERT(changed == true);
+  TEST_ASSERT_EQ(ctp_get_touch_count(&dev), 1);
+}
+
+/**
+ * @brief Out-of-bounds coordinates rejected when the flag is false.
+ */
+static void test_filter_reject_exceed_bounds(void) {
+  const ctp_platform_interface_t plat = mock_make_platform();
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, NULL);
+  ctp_device_t dev;
+  ctp_error_t err;
+  bool changed = true;
+
+  mock_reset();
+  memset(&dev, 0, sizeof(dev));
+
+  err = ctp_initialize(&dev, &config);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+
+  mock_set_touch_record(0, 0, 900, 200, 30);
+  mock_set_status(1);
+
+  err = ctp_check_for_change(&dev, &changed);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+  TEST_ASSERT(changed == false);
+  TEST_ASSERT_EQ(ctp_get_touch_count(&dev), 0);
+}
+
+/**
+ * @brief Size change within the deadband does not generate a MOVE event.
+ * @details Movement is below the movement threshold, so only the size
+ * deadband can suppress the event.
+ */
+static void test_filter_size_deadband_suppresses(void) {
+  const ctp_touch_filter_t filter = {
+      .max_touch_size = 1000,
+      .min_touch_size = 5,
+      .touch_movement_threshold = 20, /* large movement deadband */
+      .size_change_threshold = 10,    /* size change must exceed this */
+      .allow_origin_touches = false,
+      .allow_exceed_bounds_touches = false};
+
+  const ctp_platform_interface_t plat = mock_make_platform();
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, &filter);
+  ctp_device_t dev;
+  ctp_touch_t pt;
+  ctp_error_t err;
+  bool changed = true;
+
+  mock_reset();
+  memset(&dev, 0, sizeof(dev));
+
+  err = ctp_initialize(&dev, &config);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+
+  /* Initial touch. */
+  mock_set_touch_record(0, 0, 100, 200, 30);
+  mock_set_status(1);
+
+  err = ctp_check_for_change(&dev, &changed);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+  TEST_ASSERT(changed == true);
+
+  while (ctp_get_next_event(&dev, &pt) == true) {
+    /* drain */
+  }
+
+  /* x moved 5px (below threshold 20), size changed by 5 (below threshold 10).
+   * No event should be generated. */
+  mock_set_touch_record(0, 0, 105, 200, 35);
+  mock_set_status(1);
+
+  err = ctp_check_for_change(&dev, &changed);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+  TEST_ASSERT(changed == false);
+}
+
+/**
+ * @brief Size change exceeding the deadband generates a MOVE event.
+ */
+static void test_filter_size_deadband_fires(void) {
+  const ctp_touch_filter_t filter = {
+      .max_touch_size = 1000,
+      .min_touch_size = 5,
+      .touch_movement_threshold = 20, /* movement stays within deadband */
+      .size_change_threshold = 3,     /* size change exceeds this */
+      .allow_origin_touches = false,
+      .allow_exceed_bounds_touches = false};
+
+  const ctp_platform_interface_t plat = mock_make_platform();
+  const ctp_config_t config = mock_make_config(&plat, NULL, true, &filter);
+  ctp_device_t dev;
+  ctp_touch_t pt;
+  ctp_error_t err;
+  bool changed = true;
+
+  mock_reset();
+  memset(&dev, 0, sizeof(dev));
+
+  err = ctp_initialize(&dev, &config);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+
+  mock_set_touch_record(0, 0, 100, 200, 30);
+  mock_set_status(1);
+
+  err = ctp_check_for_change(&dev, &changed);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+  TEST_ASSERT(changed == true);
+
+  while (ctp_get_next_event(&dev, &pt) == true) {
+    /* drain */
+  }
+
+  /* x moved 5px (within deadband 20), size changed by 10 (exceeds 3).
+   * A MOVE event should be generated. */
+  mock_set_touch_record(0, 0, 105, 200, 40);
+  mock_set_status(1);
+
+  err = ctp_check_for_change(&dev, &changed);
+  TEST_ASSERT_EQ(err, CTP_ERROR_NONE);
+  TEST_ASSERT(changed == true);
+
+  TEST_ASSERT(ctp_get_next_event(&dev, &pt) == true);
+  TEST_ASSERT_EQ(pt.event, CTP_EVENT_MOVE);
+  TEST_ASSERT_EQ(pt.size, 40);
+}
+
+/* -------------------------------------------------------------------------
  * Main
  * ------------------------------------------------------------------------- */
 
@@ -526,6 +781,14 @@ int main(void) {
   test_invalid_touch_not_counted();
   test_esd_refresh();
   test_sleep_state_machine();
+
+  test_filter_disabled_max_size();
+  test_filter_allow_origin_touches();
+  test_filter_reject_origin_touches();
+  test_filter_allow_exceed_bounds();
+  test_filter_reject_exceed_bounds();
+  test_filter_size_deadband_suppresses();
+  test_filter_size_deadband_fires();
 
   if (g_test_failures == 0) {
     printf("All tests passed.\n");
