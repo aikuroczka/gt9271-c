@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Language](https://img.shields.io/badge/Language-C99%2B%20headers%20%2F%20C11%20build-orange.svg)]()
 [![Build](https://img.shields.io/badge/Build-CMake-green.svg)]()
-[![Tests](https://img.shields.io/badge/Tests-CTest-brightgreen.svg)]
+[![Tests](https://img.shields.io/badge/Tests-CTest-brightgreen.svg)]()
 
 A hardware-agnostic driver for the Goodix GT9271 10-point capacitive touch controller, designed for embedded systems where reliability, predictability, and portability are critical.
 
