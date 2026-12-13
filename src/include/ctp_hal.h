@@ -59,12 +59,6 @@ ctp_error_t i2c_write_reg(const ctp_device_t* const ctp, const uint16_t reg,
                           const uint_least8_t len);
 
 /**
- * @brief Checks if the ISR flag is currently set.
- * @return true if an interrupt event is pending; false otherwise.
- */
-bool has_isr_event(const ctp_device_t* const ctp);
-
-/**
  * @brief Clears the user-provided ISR flag to acknowledge the interrupt.
  * @param ctp Pointer to device context.
  */

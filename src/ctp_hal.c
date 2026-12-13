@@ -147,6 +147,18 @@ static uint_least8_t config_compute_checksum(const uint_least8_t* const buf,
   return (uint_least8_t)((0x100U - (uint_least16_t)partial) & 0xFFU);
 }
 
+static bool has_isr_event(const ctp_device_t* const ctp) {
+  if ((ctp == NULL) || (ctp->config == NULL) ||
+      (ctp->config->isr_counter == NULL)) {
+    return false;
+  }
+  const uint_least8_t current = *(ctp->config->isr_counter);
+  if (current == ctp->last_isr_count) {
+    return false;
+  }
+  return true;
+}
+
 bool ctp_hal_is_config_crc_valid(const uint_least8_t* const config_array,
                                  const uint_least8_t config_array_len) {
   if ((config_array == NULL) || (config_array_len < 2U)) {
@@ -198,18 +210,6 @@ ctp_error_t i2c_write_reg(const ctp_device_t* const ctp, const uint16_t reg,
       ctp->i2c_addr, reg_buf, CTP_REGISTER_BYTE_COUNT, data, len);
 
   return (is_success == false) ? CTP_ERROR_I2C : CTP_ERROR_NONE;
-}
-
-bool has_isr_event(const ctp_device_t* const ctp) {
-  if ((ctp == NULL) || (ctp->config == NULL) ||
-      (ctp->config->isr_counter == NULL)) {
-    return false;
-  }
-  const uint_least8_t current = *(ctp->config->isr_counter);
-  if (current == ctp->last_isr_count) {
-    return false;
-  }
-  return true;
 }
 
 void clear_isr_flag(ctp_device_t* const ctp) {
