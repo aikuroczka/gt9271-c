@@ -15,8 +15,9 @@
  */
 
 /**
- * @file ctp_default_config.c
- * @brief Manufacturer-provided configuration for GT9271 panels.
+ * @file ctp_reference_config_800x480.c
+ * @brief Example reference configuration provided by manufacturer for specific
+ * GT9271 assembly.
  */
 
 #include "reference_config_800x480.h"

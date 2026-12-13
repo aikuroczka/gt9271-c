@@ -15,12 +15,12 @@
  */
 
 /**
- * @file ctp_default_config.h
+ * @file ctp_reference_config_800x480.h
  * @brief Manufacturer-provided configuration for GT9271 panels.
  */
 
-#ifndef CTP_DEFAULT_CONFIG_H
-#define CTP_DEFAULT_CONFIG_H
+#ifndef CTP_REFERENCE_CONFIG_800X480_H
+#define CTP_REFERENCE_CONFIG_800X480_H
 
 #include <stdint.h>
 
@@ -29,7 +29,7 @@ extern "C" {
 #endif
 
 /**
- * @brief Default manufacturer configuration that must be written to GT9271 on
+ * @brief An example reference configuration that must be written to GT9271 on
  * boot
  *
  * @details This array contains the calibrated parameters for a specific LCD
@@ -51,4 +51,4 @@ extern const uint_least8_t g_ctp_config_800x480_len;
 }
 #endif
 
-#endif  // CTP_DEFAULT_CONFIG_H
+#endif  // CTP_REFERENCE_CONFIG_800X480_H
