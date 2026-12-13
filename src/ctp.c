@@ -411,6 +411,7 @@ ctp_error_t ctp_exit_sleep(ctp_device_t* const ctp) {
   ctp_clear_touch_event_list(&ctp->touch_list);
   clear_isr_flag(ctp);
   ctp->event_iterator_idx = 0;
+  ctp->are_events_pending = false;
   ctp->state = CTP_DEVICE_STATE_READY;
 
   return CTP_ERROR_NONE;
