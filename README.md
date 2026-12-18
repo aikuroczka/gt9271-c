@@ -223,6 +223,9 @@ Reduce `CTP_MAX_TOUCH_POINTS` in `include/gt9271/ctp_defs.h` to shrink the struc
 
 * **Polling rate and event fidelity.** The GT9271 scans at 7–20 ms. Polling slower than that increases the chance of missing a touch-release-retouch cycle between polls, which the driver will report as a `MOVE` rather than `RELEASE` + `START`. This is inherent to sampling and not a driver defect.
 
+* **Fixed-width type availability.** Byte-sized quantities use
+  `uint_least8_t` so the driver builds on 8-bit targets whose `stdint.h` lacks `uint8_t`. Larger quantities still rely on `uint16_t`, `uint32_t`, and `uint64_t`. Targets whose toolchain does not provide these types (or a compatible shim) will not compile as-is; provide a `stdint`-compatible header. Considering adapting for full compatibility in later version.
+
 ## Build System
 
 CMake with a provided build script:
