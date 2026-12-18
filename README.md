@@ -29,6 +29,17 @@ The `gt9271_driver` provides a robust interface for interacting with the GT9271 
 
 * **Reentrant** — No mutable static or global data. Multiple device instances operate concurrently without state corruption.
 
+## Verified Platforms
+
+The driver and its reference PAL implementations have been built and
+empirically verified against real GT9271 panels on:
+
+| Platform | Transport | Interrupt | Example |
+|---|---|---|---|
+| TI C2000 TMS320F28379D (LaunchPad XL v2.0) | On-chip I2C-A master, blocking polling PAL, 400 kHz | XINT2, falling edge | `examples/c2000/c2000_basic.c` |
+| Raspberry Pi 5 (Linux) | libgpiod v2 + i2c-dev `I2C_RDWR` | polled service loop | `examples/linux_basic.c` |
+| Arduino | Wire library @ 400 kHz, chunked transfers | `attachInterrupt`, FALLING | `examples/arduino_basic.cpp` |
+
 ## Configuration Blob
 
 The GT9271 requires a calibration blob written to its config registers before operation. This blob contains panel-specific resolution, touch thresholds, drive/sense channel mappings, and frequency settings.
