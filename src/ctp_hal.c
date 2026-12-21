@@ -88,8 +88,8 @@ _Static_assert((CTP_CONFIG_READ_CHUNK_SIZE * CTP_CONFIG_READ_CHUNK_COUNT) ==
  * @brief Assembles a 16-bit word from two bytes.
  * @note GT9271 uses Little-Endian format for multi-byte register data.
  */
-static inline uint16_t get_uint16_from_bytes(const uint_least8_t msb,
-                                             const uint_least8_t lsb) {
+static inline uint16_t ctp_hal_bytes_to_uint16(const uint_least8_t msb,
+                                               const uint_least8_t lsb) {
   return (uint16_t)((uint16_t)(lsb) | ((uint16_t)(msb) << CTP_MSB_SHIFT));
 }
 
@@ -97,7 +97,7 @@ static inline uint16_t get_uint16_from_bytes(const uint_least8_t msb,
  * @brief Validates if a register is writable to prevent invalid I2C
  * transactions.
  */
-static inline bool is_register_writable(const uint16_t reg) {
+static inline bool ctp_hal_is_register_writable(const uint16_t reg) {
   if ((reg == CTP_REG_STATUS) || (reg == CTP_REG_COMMAND) ||
       (reg == CTP_REG_ESD_CHECK)) {
     return true;
@@ -111,7 +111,7 @@ static inline bool is_register_writable(const uint16_t reg) {
 /**
  * @brief Validates if a register is readable to prevent I2C bus hangs.
  */
-static inline bool is_register_readable(const uint16_t reg) {
+static inline bool ctp_hal_is_register_readable(const uint16_t reg) {
   if (reg == CTP_REG_ESD_CHECK) {
     return true;
   }
@@ -134,8 +134,8 @@ static inline bool is_register_readable(const uint16_t reg) {
  * @param[in] len Total blob length in bytes (must include checksum + fresh).
  * @return Computed checksum value.
  */
-static uint_least8_t config_compute_checksum(const uint_least8_t* const buf,
-                                             const uint_least8_t len) {
+static uint_least8_t ctp_hal_config_compute_checksum(
+    const uint_least8_t* const buf, const uint_least8_t len) {
   uint_least16_t sum = 0;
   const uint_least8_t checksum_index = (len - 2U);
 
@@ -147,7 +147,7 @@ static uint_least8_t config_compute_checksum(const uint_least8_t* const buf,
   return (uint_least8_t)((0x100U - (uint_least16_t)partial) & 0xFFU);
 }
 
-static bool has_isr_event(const ctp_device_t* const ctp) {
+static bool ctp_hal_has_isr_counter_changed(const ctp_device_t* const ctp) {
   if ((ctp == NULL) || (ctp->config == NULL) ||
       (ctp->config->isr_counter == NULL)) {
     return false;
@@ -164,19 +164,21 @@ bool ctp_hal_is_config_crc_valid(const uint_least8_t* const config_array,
   if ((config_array == NULL) || (config_array_len < 2U)) {
     return false;
   }
-  uint_least8_t crc = config_compute_checksum(config_array, config_array_len);
+  uint_least8_t crc =
+      ctp_hal_config_compute_checksum(config_array, config_array_len);
   if (crc != config_array[CTP_REG_CONFIG_CRC - CTP_REG_CONFIG_DATA]) {
     return false;
   }
   return true;
 }
 
-ctp_error_t i2c_read_reg(const ctp_device_t* const ctp, const uint16_t reg,
-                         uint_least8_t* const data, const uint_least8_t len) {
+ctp_error_t ctp_hal_i2c_read_reg(const ctp_device_t* const ctp,
+                                 const uint16_t reg, uint_least8_t* const data,
+                                 const uint_least8_t len) {
   if (len == 0) {
     return CTP_ERROR_BUF_LEN_TOO_SMALL;
   }
-  if (is_register_readable(reg) == false) {
+  if (ctp_hal_is_register_readable(reg) == false) {
     return CTP_ERROR_ATTEMPT_READ_WRITE_ONLY_REG;
   }
 
@@ -192,13 +194,14 @@ ctp_error_t i2c_read_reg(const ctp_device_t* const ctp, const uint16_t reg,
   return (is_success == false) ? CTP_ERROR_I2C : CTP_ERROR_NONE;
 }
 
-ctp_error_t i2c_write_reg(const ctp_device_t* const ctp, const uint16_t reg,
-                          const uint_least8_t* const data,
-                          const uint_least8_t len) {
+ctp_error_t ctp_hal_i2c_write_reg(const ctp_device_t* const ctp,
+                                  const uint16_t reg,
+                                  const uint_least8_t* const data,
+                                  const uint_least8_t len) {
   if (len == 0) {
     return CTP_ERROR_BUF_LEN_TOO_SMALL;
   }
-  if (is_register_writable(reg) == false) {
+  if (ctp_hal_is_register_writable(reg) == false) {
     return CTP_ERROR_ATTEMPT_WRITE_READ_ONLY_REG;
   }
 
@@ -212,7 +215,7 @@ ctp_error_t i2c_write_reg(const ctp_device_t* const ctp, const uint16_t reg,
   return (is_success == false) ? CTP_ERROR_I2C : CTP_ERROR_NONE;
 }
 
-void clear_isr_flag(ctp_device_t* const ctp) {
+void ctp_hal_isr_clear(ctp_device_t* const ctp) {
   if ((ctp == NULL) || (ctp->config == NULL) ||
       (ctp->config->isr_counter == NULL)) {
     return;
@@ -221,42 +224,42 @@ void clear_isr_flag(ctp_device_t* const ctp) {
   ctp->last_isr_count = counter;
 }
 
-bool has_isr_event_occurred(ctp_device_t* const ctp) {
+bool ctp_hal_has_isr_event(ctp_device_t* const ctp) {
   // if ISR flag is not configured, we default to polling mode
   if (ctp->config->isr_counter == NULL) {
     return true;
   }
 
-  if (has_isr_event(ctp) == false) {
+  if (ctp_hal_has_isr_counter_changed(ctp) == false) {
     return false;
   }
 
-  clear_isr_flag(ctp);
+  ctp_hal_isr_clear(ctp);
   /* Hardware Sync: Give the GT9271 time to update internal registers after INT
    * pulse */
   ctp->config->plat->delay_usec(50);
   return true;
 }
 
-ctp_error_t get_two_byte_reg_data(const ctp_device_t* const ctp,
-                                  const uint16_t reg,
-                                  uint16_t* const ret_word) {
+ctp_error_t ctp_hal_get_two_byte_reg_data(const ctp_device_t* const ctp,
+                                          const uint16_t reg,
+                                          uint16_t* const ret_word) {
   uint_least8_t bytes_lsb_first[2] = {0};
-  ctp_error_t err = i2c_read_reg(ctp, reg, bytes_lsb_first, 2);
+  ctp_error_t err = ctp_hal_i2c_read_reg(ctp, reg, bytes_lsb_first, 2);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
 
-  *ret_word = get_uint16_from_bytes(bytes_lsb_first[1], bytes_lsb_first[0]);
+  *ret_word = ctp_hal_bytes_to_uint16(bytes_lsb_first[1], bytes_lsb_first[0]);
   return CTP_ERROR_NONE;
 }
 
-ctp_error_t ctp_read_status(const ctp_device_t* const ctp,
-                            bool* const has_new_data,
-                            uint_least8_t* const touch_points,
-                            bool* const large_detect) {
+ctp_error_t ctp_hal_read_status(const ctp_device_t* const ctp,
+                                bool* const has_new_data,
+                                uint_least8_t* const touch_points,
+                                bool* const large_detect) {
   uint_least8_t status = 0;
-  ctp_error_t err = i2c_read_reg(ctp, CTP_REG_STATUS, &status, 1);
+  ctp_error_t err = ctp_hal_i2c_read_reg(ctp, CTP_REG_STATUS, &status, 1);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
@@ -268,7 +271,7 @@ ctp_error_t ctp_read_status(const ctp_device_t* const ctp,
   /* GT9271 Protocol: The status flag must be cleared by writing 0x00 to the
    * register */
   uint_least8_t write_data = CTP_STATUS_REG_CLEAR;
-  err = i2c_write_reg(ctp, CTP_REG_STATUS, &write_data, 1);
+  err = ctp_hal_i2c_write_reg(ctp, CTP_REG_STATUS, &write_data, 1);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
@@ -276,20 +279,21 @@ ctp_error_t ctp_read_status(const ctp_device_t* const ctp,
   return CTP_ERROR_NONE;
 }
 
-void set_reset_state(const ctp_platform_interface_t* const plat,
-                     const bool is_in_reset) {
+void ctp_hal_set_reset_state(const ctp_platform_interface_t* const plat,
+                             const bool is_in_reset) {
   /* Reset pin is active low: true (in reset) -> LOW, false (out of reset) ->
    * HIGH */
   plat->gpio_write(plat->pin_reset, !is_in_reset);
 }
 
-void set_i2c_address(ctp_device_t* const ctp, const bool use_alt_address) {
+void ctp_hal_set_i2c_address(ctp_device_t* const ctp,
+                             const bool use_alt_address) {
   const ctp_platform_interface_t* const plat = ctp->config->plat;
 
   /* Address Selection Sequence: Requires specific timing on RESET and INT pins
    */
   // set reset state first to ensure no sudden state change
-  set_reset_state(plat, true);
+  ctp_hal_set_reset_state(plat, true);
   plat->gpio_set_output(plat->pin_reset);
   plat->gpio_set_output(plat->pin_int);
   // T2 > 10ms
@@ -299,7 +303,7 @@ void set_i2c_address(ctp_device_t* const ctp, const bool use_alt_address) {
 
   // T4 > 100us
   plat->delay_usec(CTP_T4_USEC);
-  set_reset_state(plat, false);
+  ctp_hal_set_reset_state(plat, false);
 
   // T5 > 5ms
   plat->delay_usec(CTP_T5_USEC);
@@ -316,7 +320,7 @@ void set_i2c_address(ctp_device_t* const ctp, const bool use_alt_address) {
   plat->delay_usec(CTP_T6_MINUS_T3_USEC);
 }
 
-ctp_error_t verify_config_data_chunk(const ctp_device_t* const ctp) {
+ctp_error_t ctp_hal_verify_config(const ctp_device_t* const ctp) {
   const uint_least8_t version_index = 0;
   const uint_least8_t fresh_index =
       (uint_least8_t)(CTP_REG_CONFIG_FRESH - CTP_REG_CONFIG_DATA);
@@ -326,8 +330,8 @@ ctp_error_t verify_config_data_chunk(const ctp_device_t* const ctp) {
     uint_least8_t config_read_data[CTP_CONFIG_READ_CHUNK_SIZE] = {0};
     uint_least8_t start_index = (uint_least8_t)(CTP_CONFIG_READ_CHUNK_SIZE * i);
     ctp_error_t err =
-        i2c_read_reg(ctp, (uint16_t)(CTP_REG_CONFIG_DATA + start_index),
-                     config_read_data, CTP_CONFIG_READ_CHUNK_SIZE);
+        ctp_hal_i2c_read_reg(ctp, (uint16_t)(CTP_REG_CONFIG_DATA + start_index),
+                             config_read_data, CTP_CONFIG_READ_CHUNK_SIZE);
     if (err != CTP_ERROR_NONE) {
       return err;
     }
@@ -346,32 +350,32 @@ ctp_error_t verify_config_data_chunk(const ctp_device_t* const ctp) {
   return CTP_ERROR_NONE;
 }
 
-ctp_error_t ctp_send_config(const ctp_device_t* const ctp) {
+ctp_error_t ctp_hal_send_config(const ctp_device_t* const ctp) {
   ctp_error_t err =
-      i2c_write_reg(ctp, CTP_REG_CONFIG_DATA, ctp->config->config_array,
-                    ctp->config->config_array_length);
+      ctp_hal_i2c_write_reg(ctp, CTP_REG_CONFIG_DATA, ctp->config->config_array,
+                            ctp->config->config_array_length);
 
   return (err == CTP_ERROR_NONE) ? CTP_ERROR_NONE : err;
 }
 
-void parse_data_into_touch(ctp_touch_t* const touch,
-                           const uint_least8_t* const data) {
+void ctp_hal_parse_data_into_touch(ctp_touch_t* const touch,
+                                   const uint_least8_t* const data) {
   touch->track_id = data[CTP_TOUCH_DATA_TRACK_ID_OFFSET];
 
-  touch->x = get_uint16_from_bytes(data[CTP_TOUCH_DATA_X_HIGH_OFFSET],
-                                   data[CTP_TOUCH_DATA_X_LOW_OFFSET]);
+  touch->x = ctp_hal_bytes_to_uint16(data[CTP_TOUCH_DATA_X_HIGH_OFFSET],
+                                     data[CTP_TOUCH_DATA_X_LOW_OFFSET]);
 
-  touch->y = get_uint16_from_bytes(data[CTP_TOUCH_DATA_Y_HIGH_OFFSET],
-                                   data[CTP_TOUCH_DATA_Y_LOW_OFFSET]);
+  touch->y = ctp_hal_bytes_to_uint16(data[CTP_TOUCH_DATA_Y_HIGH_OFFSET],
+                                     data[CTP_TOUCH_DATA_Y_LOW_OFFSET]);
 
-  touch->size = get_uint16_from_bytes(data[CTP_TOUCH_DATA_SIZE_HIGH_OFFSET],
-                                      data[CTP_TOUCH_DATA_SIZE_LOW_OFFSET]);
+  touch->size = ctp_hal_bytes_to_uint16(data[CTP_TOUCH_DATA_SIZE_HIGH_OFFSET],
+                                        data[CTP_TOUCH_DATA_SIZE_LOW_OFFSET]);
 
   touch->is_touched = false;
   touch->event = CTP_EVENT_NONE;
 }
 
-void hal_prepare_for_sleep(const ctp_platform_interface_t* const plat) {
+void ctp_hal_prepare_for_sleep(const ctp_platform_interface_t* const plat) {
   if (plat == NULL) {
     return;
   }
@@ -380,7 +384,7 @@ void hal_prepare_for_sleep(const ctp_platform_interface_t* const plat) {
   plat->delay_usec(CTP_SLEEP_ENTER_PULSE_US);
 }
 
-void hal_wake_from_sleep(const ctp_platform_interface_t* const plat) {
+void ctp_hal_wake_from_sleep(const ctp_platform_interface_t* const plat) {
   if (plat == NULL) {
     return;
   }

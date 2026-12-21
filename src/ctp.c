@@ -126,7 +126,7 @@ static ctp_error_t ctp_get_x_cord_resolution(const ctp_device_t* const ctp,
   if ((ctp == NULL) || (x_cord_res == NULL)) {
     return CTP_ERROR_NULL_PTR;
   }
-  return (get_two_byte_reg_data(ctp, CTP_REG_X_CORD_RES, x_cord_res));
+  return (ctp_hal_get_two_byte_reg_data(ctp, CTP_REG_X_CORD_RES, x_cord_res));
 }
 
 static ctp_error_t ctp_get_y_cord_resolution(const ctp_device_t* const ctp,
@@ -134,7 +134,7 @@ static ctp_error_t ctp_get_y_cord_resolution(const ctp_device_t* const ctp,
   if ((ctp == NULL) || (y_cord_res == NULL)) {
     return CTP_ERROR_NULL_PTR;
   }
-  return (get_two_byte_reg_data(ctp, CTP_REG_Y_CORD_RES, y_cord_res));
+  return (ctp_hal_get_two_byte_reg_data(ctp, CTP_REG_Y_CORD_RES, y_cord_res));
 }
 
 ctp_error_t ctp_get_firmware_version(const ctp_device_t* const ctp,
@@ -146,7 +146,8 @@ ctp_error_t ctp_get_firmware_version(const ctp_device_t* const ctp,
   if (firmware_version == NULL) {
     return CTP_ERROR_NULL_PTR;
   }
-  return (get_two_byte_reg_data(ctp, CTP_REG_FW_VERSION, firmware_version));
+  return (
+      ctp_hal_get_two_byte_reg_data(ctp, CTP_REG_FW_VERSION, firmware_version));
 }
 
 ctp_error_t ctp_get_product_id(const ctp_device_t* const ctp,
@@ -164,8 +165,8 @@ ctp_error_t ctp_get_product_id(const ctp_device_t* const ctp,
   }
 
   // product ID is in ASCII format so must use a buffer over uint32_t
-  err = i2c_read_reg(ctp, CTP_REG_PRODUCT_ID, product_id_buf,
-                     CTP_REG_PRODUCT_ID_SIZE);
+  err = ctp_hal_i2c_read_reg(ctp, CTP_REG_PRODUCT_ID, product_id_buf,
+                             CTP_REG_PRODUCT_ID_SIZE);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
@@ -182,7 +183,7 @@ ctp_error_t ctp_get_vendor_id(const ctp_device_t* const ctp,
   if (vendor_id == NULL) {
     return CTP_ERROR_NULL_PTR;
   }
-  err = i2c_read_reg(ctp, CTP_REG_VENDOR_ID, vendor_id, 1);
+  err = ctp_hal_i2c_read_reg(ctp, CTP_REG_VENDOR_ID, vendor_id, 1);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
@@ -231,12 +232,12 @@ ctp_error_t ctp_esd_refresh(const ctp_device_t* const ctp) {
   }
 
   uint_least8_t write_value = CTP_ESD_CHECK_VALUE;
-  err = i2c_write_reg(ctp, CTP_REG_ESD_CHECK, &write_value, 1);
+  err = ctp_hal_i2c_write_reg(ctp, CTP_REG_ESD_CHECK, &write_value, 1);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
   uint_least8_t read_value = 0;
-  err = i2c_read_reg(ctp, CTP_REG_ESD_CHECK, &read_value, 1);
+  err = ctp_hal_i2c_read_reg(ctp, CTP_REG_ESD_CHECK, &read_value, 1);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
@@ -253,7 +254,7 @@ static void ctp_clear_touch_event(ctp_touch_t* const touch) {
     return;
   }
   if (touch->event == CTP_EVENT_RELEASE) {
-    ctp_clear_touch(touch);
+    ctp_touch_clear(touch);
   } else {
     touch->event = CTP_EVENT_NONE;
   }
@@ -287,7 +288,7 @@ bool ctp_get_next_event(ctp_device_t* const ctp, ctp_touch_t* const pt) {
     ctp_touch_t* const slot = &ctp->touch_list.touch[i];
 
     if (slot->event != CTP_EVENT_NONE) {
-      copy_touch(pt, slot);
+      ctp_touch_copy(pt, slot);
       pt->event = slot->event;
       pt->is_touched = slot->is_touched;
 
@@ -320,15 +321,15 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
     return CTP_ERROR_EVENTS_PENDING;
   }
 
-  if (has_isr_event_occurred(ctp) == false) {
+  if (ctp_hal_has_isr_event(ctp) == false) {
     return CTP_ERROR_NONE;
   }
 
   bool has_new_data = false;
   bool has_large_detect = false;
   uint_least8_t touch_point_count = 0;
-  err = ctp_read_status(ctp, &has_new_data, &touch_point_count,
-                        &has_large_detect);
+  err = ctp_hal_read_status(ctp, &has_new_data, &touch_point_count,
+                            &has_large_detect);
   if ((err != CTP_ERROR_NONE) || (has_new_data == false)) {
     return err;
   }
@@ -340,9 +341,9 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
   // device shifts all active touches down the registers block
   // so one only needs to read the first touch_point_count regs
   if (touch_point_count != 0U) {
-    err =
-        i2c_read_reg(ctp, CTP_REG_TOUCH_DATA, ctp->rx_buf,
-                     (uint_least8_t)(touch_point_count * CTP_BYTES_PER_TOUCH));
+    err = ctp_hal_i2c_read_reg(
+        ctp, CTP_REG_TOUCH_DATA, ctp->rx_buf,
+        (uint_least8_t)(touch_point_count * CTP_BYTES_PER_TOUCH));
     if (err != CTP_ERROR_NONE) {
       return err;
     }
@@ -358,11 +359,11 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
                                       : ctp->max_touch_points;
   for (uint_least8_t i = 0; i < touch_point_count; i++) {
     ctp_touch_t pt;
-    parse_data_into_touch(&pt, &ctp->rx_buf[i * CTP_BYTES_PER_TOUCH]);
+    ctp_hal_parse_data_into_touch(&pt, &ctp->rx_buf[i * CTP_BYTES_PER_TOUCH]);
 
     uint_least8_t idx = pt.track_id;
     if ((idx >= max_touch) ||
-        !is_touch_valid(&pt, &ctp->filter, max_x, max_y)) {
+        !ctp_touch_is_valid(&pt, &ctp->filter, max_x, max_y)) {
       continue;
     }
     ctp->touch_list.count++;
@@ -374,13 +375,13 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
 
     if (!slot->is_touched) {
       // New Touch detected
-      copy_touch(slot, &pt);
+      ctp_touch_copy(slot, &pt);
       slot->is_touched = true;
       slot->event = CTP_EVENT_START;
       *has_change_occurred = true;
-    } else if (!are_touches_equal(slot, &pt, &ctp->filter)) {
+    } else if (!ctp_touch_are_equal(slot, &pt, &ctp->filter)) {
       // Existing touch moved or changed
-      copy_touch(slot, &pt);
+      ctp_touch_copy(slot, &pt);
       slot->event = CTP_EVENT_MOVE;
       *has_change_occurred = true;
     } else {
@@ -409,11 +410,11 @@ ctp_error_t ctp_enter_sleep(ctp_device_t* const ctp) {
     return err;
   }
 
-  hal_prepare_for_sleep(ctp->config->plat);
+  ctp_hal_prepare_for_sleep(ctp->config->plat);
   uint_least8_t write_data = CTP_COMMAND_OFF_SCREEN;
-  err = i2c_write_reg(ctp, CTP_REG_COMMAND, &write_data, 1);
+  err = ctp_hal_i2c_write_reg(ctp, CTP_REG_COMMAND, &write_data, 1);
   if (err != CTP_ERROR_NONE) {
-    hal_wake_from_sleep(ctp->config->plat);
+    ctp_hal_wake_from_sleep(ctp->config->plat);
     return err;
   }
 
@@ -428,11 +429,11 @@ ctp_error_t ctp_exit_sleep(ctp_device_t* const ctp) {
     return err;
   }
 
-  hal_wake_from_sleep(ctp->config->plat);
+  ctp_hal_wake_from_sleep(ctp->config->plat);
 
   // clear stale states from previous session
-  ctp_clear_touch_event_list(&ctp->touch_list);
-  clear_isr_flag(ctp);
+  ctp_touch_list_clear(&ctp->touch_list);
+  ctp_hal_isr_clear(ctp);
   ctp->event_iterator_idx = 0;
   ctp->are_events_pending = false;
   ctp->state = CTP_DEVICE_STATE_READY;
@@ -479,15 +480,15 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
   // At this point, config is fully verified
   ctp->config = config;
 
-  set_i2c_address(ctp, config->use_alt_i2c_addr);
+  ctp_hal_set_i2c_address(ctp, config->use_alt_i2c_addr);
 
   if (config->skip_config_write == false) {
-    err = ctp_send_config(ctp);
+    err = ctp_hal_send_config(ctp);
     if (err != CTP_ERROR_NONE) {
       return err;
     }
 
-    err = verify_config_data_chunk(ctp);
+    err = ctp_hal_verify_config(ctp);
     if (err != CTP_ERROR_NONE) {
       return err;
     }
@@ -509,8 +510,8 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
   }
   ctp->height = y_cord_res;
 
-  ctp_clear_touch_event_list(&ctp->touch_list);
-  clear_isr_flag(ctp);
+  ctp_touch_list_clear(&ctp->touch_list);
+  ctp_hal_isr_clear(ctp);
   ctp->state = CTP_DEVICE_STATE_READY;
   ctp->event_iterator_idx = 0;
   ctp->are_events_pending = false;

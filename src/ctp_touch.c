@@ -31,7 +31,7 @@ static inline uint16_t u16_abs_diff(const uint16_t a, const uint16_t b) {
   return (a > b) ? (a - b) : (b - a);
 }
 
-void ctp_clear_touch(ctp_touch_t* const touch) {
+void ctp_touch_clear(ctp_touch_t* const touch) {
   if (touch == NULL) {
     return;
   }
@@ -44,22 +44,22 @@ void ctp_clear_touch(ctp_touch_t* const touch) {
   touch->event = CTP_EVENT_NONE;
 }
 
-void ctp_clear_touch_event_list(ctp_touch_list_t* const touch_list) {
+void ctp_touch_list_clear(ctp_touch_list_t* const touch_list) {
   if (touch_list == NULL) {
     return;
   }
 
   for (uint_least8_t i = 0; i < CTP_MAX_TOUCH_POINTS; i++) {
-    ctp_clear_touch(&touch_list->touch[i]);
+    ctp_touch_clear(&touch_list->touch[i]);
   }
 
   touch_list->count = 0;
   touch_list->large_detect = false;
 }
 
-bool is_touch_valid(const ctp_touch_t* const touch,
-                    const ctp_touch_filter_t* const filter,
-                    const uint16_t max_x, const uint16_t max_y) {
+bool ctp_touch_is_valid(const ctp_touch_t* const touch,
+                        const ctp_touch_filter_t* const filter,
+                        const uint16_t max_x, const uint16_t max_y) {
   if ((touch == NULL) || (filter == NULL)) {
     return false;
   }
@@ -101,8 +101,8 @@ bool is_touch_valid(const ctp_touch_t* const touch,
   return true;
 }
 
-bool are_touches_equal(const ctp_touch_t* const a, const ctp_touch_t* const b,
-                       const ctp_touch_filter_t* const filter) {
+bool ctp_touch_are_equal(const ctp_touch_t* const a, const ctp_touch_t* const b,
+                         const ctp_touch_filter_t* const filter) {
   if (a->track_id != b->track_id) {
     return false;
   }
@@ -122,7 +122,7 @@ bool are_touches_equal(const ctp_touch_t* const a, const ctp_touch_t* const b,
   return true;
 }
 
-void copy_touch(ctp_touch_t* const dest, const ctp_touch_t* const src) {
+void ctp_touch_copy(ctp_touch_t* const dest, const ctp_touch_t* const src) {
   /* Only copy physical properties. State flags (is_touched, event)
      are managed by the driver's state machine in ctp_check_for_change(). */
   dest->track_id = src->track_id;

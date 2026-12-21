@@ -42,7 +42,7 @@
  * @param[out] touch Pointer to the touch point structure to be cleared.
  * @post touch->is_touched will be false and all numeric values set to 0.
  */
-void ctp_clear_touch(ctp_touch_t* const touch);
+void ctp_touch_clear(ctp_touch_t* const touch);
 
 /**
  * @brief Clears the entire list of touch points and resets the active count.
@@ -54,7 +54,7 @@ void ctp_clear_touch(ctp_touch_t* const touch);
  * @param[out] touch_list Pointer to the touch list structure to be cleared.
  * @post touch_list->count will be 0 and all slots will be inactive.
  */
-void ctp_clear_touch_event_list(ctp_touch_list_t* const touch_list);
+void ctp_touch_list_clear(ctp_touch_list_t* const touch_list);
 
 /**
  * @brief Validates whether a touch point is physically plausible.
@@ -74,9 +74,9 @@ void ctp_clear_touch_event_list(ctp_touch_list_t* const touch_list);
  * @param[in] max_y max valid Y value for touch event
  * @return true if the touch point meets all validity criteria; false otherwise.
  */
-bool is_touch_valid(const ctp_touch_t* const touch,
-                    const ctp_touch_filter_t* const filter,
-                    const uint16_t max_x, const uint16_t max_y);
+bool ctp_touch_is_valid(const ctp_touch_t* const touch,
+                        const ctp_touch_filter_t* const filter,
+                        const uint16_t max_x, const uint16_t max_y);
 
 /**
  * @brief Determines if two touch points are identical in value and identity.
@@ -94,8 +94,8 @@ bool is_touch_valid(const ctp_touch_t* const touch,
  * @param[in] filter Pointer to the software filter params
  * @return true if no changes were detected; false if any value has shifted.
  */
-bool are_touches_equal(const ctp_touch_t* const a, const ctp_touch_t* const b,
-                       const ctp_touch_filter_t* const filter);
+bool ctp_touch_are_equal(const ctp_touch_t* const a, const ctp_touch_t* const b,
+                         const ctp_touch_filter_t* const filter);
 
 /**
  * @brief Copies coordinate and size data from one touch point to another.
@@ -107,6 +107,6 @@ bool are_touches_equal(const ctp_touch_t* const a, const ctp_touch_t* const b,
  * @param[out] dest Pointer to the destination touch point.
  * @param[in] src Pointer to the source touch point containing new data.
  */
-void copy_touch(ctp_touch_t* const dest, const ctp_touch_t* const src);
+void ctp_touch_copy(ctp_touch_t* const dest, const ctp_touch_t* const src);
 
 #endif  // CTP_TOUCH_H
