@@ -147,18 +147,6 @@ static uint_least8_t ctp_hal_config_compute_checksum(
   return (uint_least8_t)((0x100U - (uint_least16_t)partial) & 0xFFU);
 }
 
-static bool ctp_hal_has_isr_counter_changed(const ctp_device_t* const ctp) {
-  if ((ctp == NULL) || (ctp->config == NULL) ||
-      (ctp->config->isr_counter == NULL)) {
-    return false;
-  }
-  const uint_least8_t current = *(ctp->config->isr_counter);
-  if (current == ctp->last_isr_count) {
-    return false;
-  }
-  return true;
-}
-
 /**
  * @brief Sets the physical state of the RESET pin.
  * @param[in] plat Pointer to platform interface.
@@ -228,8 +216,7 @@ ctp_error_t ctp_hal_i2c_write_reg(const ctp_device_t* const ctp,
 }
 
 void ctp_hal_isr_clear(ctp_device_t* const ctp) {
-  if ((ctp == NULL) || (ctp->config == NULL) ||
-      (ctp->config->isr_counter == NULL)) {
+  if (ctp->config->isr_counter == NULL) {
     return;
   }
   const uint_least8_t counter = *(ctp->config->isr_counter);
@@ -242,11 +229,17 @@ bool ctp_hal_has_isr_event(ctp_device_t* const ctp) {
     return true;
   }
 
-  if (ctp_hal_has_isr_counter_changed(ctp) == false) {
+  const uint_least8_t isr_count = *(ctp->config->isr_counter);
+  if (isr_count == ctp->last_isr_count) {
     return false;
   }
+  /*
+   * Do not call ctp_hal_isr_clear here as there is a small chance the counter
+   * has incremented since last read. The counter cache must be set to the first
+   * read value to ensure we do not potentially miss any interrupts.
+   */
+  ctp->last_isr_count = isr_count;
 
-  ctp_hal_isr_clear(ctp);
   /* Hardware Sync: Give the GT9271 time to update internal registers after INT
    * pulse */
   ctp->config->plat->delay_usec(50);
