@@ -32,8 +32,8 @@
 #include "include/ctp_registers.h"
 
 /* I2C addresses (7-bit) */
-#define CTP_I2C_ADDR_DEFAULT (0x5D)  ///< Default 7-bit address
-#define CTP_I2C_ADDR_ALT (0x14)      ///< Alternative 7-bit address
+#define CTP_I2C_ADDR_DEFAULT (0x5DU)  ///< Default 7-bit address
+#define CTP_I2C_ADDR_ALT (0x14U)      ///< Alternative 7-bit address
 
 /* Configuration verification constants */
 /** @brief Size of read chunks of config for RAW check to reduce stack use */
@@ -45,7 +45,7 @@
 #define CTP_CONFIG_READ_CHUNK_COUNT (6U)  // 31 * 6 = 186
 
 /** @brief Mask to extract the least significant byte from a 16-bit word. */
-#define CTP_LSB_MASK 0xFFU
+#define CTP_LSB_MASK (0xFFU)
 
 /** @brief Bit shift required to align the MSB of a 16-bit word. */
 #define CTP_MSB_SHIFT (8U)
