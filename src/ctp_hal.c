@@ -360,7 +360,7 @@ ctp_error_t ctp_hal_send_config(const ctp_device_t* const ctp) {
       ctp_hal_i2c_write_reg(ctp, CTP_REG_CONFIG_DATA, ctp->config->config_array,
                             ctp->config->config_array_length);
 
-  return (err == CTP_ERROR_NONE) ? CTP_ERROR_NONE : err;
+  return ((err == CTP_ERROR_NONE) ? CTP_ERROR_NONE : err);
 }
 
 void ctp_hal_parse_data_into_touch(ctp_touch_t* const touch,

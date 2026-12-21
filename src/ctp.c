@@ -354,7 +354,7 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
   uint_least16_t touch_id_located_record = 0;
   const uint16_t max_x = ctp->width;
   const uint16_t max_y = ctp->height;
-  const uint_least8_t max_touch = ctp->max_touch_points > CTP_MAX_TOUCH_POINTS
+  const uint_least8_t max_touch = (ctp->max_touch_points > CTP_MAX_TOUCH_POINTS)
                                       ? CTP_MAX_TOUCH_POINTS
                                       : ctp->max_touch_points;
   for (uint_least8_t i = 0; i < touch_point_count; i++) {
