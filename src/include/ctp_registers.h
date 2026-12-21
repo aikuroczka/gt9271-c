@@ -59,7 +59,7 @@
 
 /** @brief Product ID (4 bytes, ASCII). */
 #define CTP_REG_PRODUCT_ID (0x8140U)
-#define CTP_REG_PRODUCT_ID_SIZE (4U)
+#define CTP_REG_PRODUCT_ID_SIZE (4U)  ///< Product ID # of bytes
 
 /** @brief Firmware version (2 bytes, HEX). */
 #define CTP_REG_FW_VERSION (0x8144U)

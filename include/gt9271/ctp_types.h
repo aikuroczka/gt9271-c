@@ -208,9 +208,24 @@ typedef struct ctp_config_t {
   const bool skip_config_write;
 } ctp_config_t;
 
+/**
+ * @brief State of device handler for API function entry validity check
+ */
 typedef enum ctp_device_state_t {
+  /**
+   * Waiting for @ref ctp_initialize() call
+   */
   CTP_DEVICE_STATE_UNINITIALIZED = 0,
+
+  /**
+   *  Typical operating state after initialization
+   */
   CTP_DEVICE_STATE_READY,
+
+  /**
+   * Entered after calling @ref ctp_enter_sleep(), must
+   * call @ref ctp_exit_sleep() or re-initialize to exit
+   */
   CTP_DEVICE_STATE_ASLEEP
 } ctp_device_state_t;
 

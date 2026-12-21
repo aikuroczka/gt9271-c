@@ -161,7 +161,7 @@ ctp_error_t ctp_get_vendor_id(const ctp_device_t* const ctp,
  * @brief Enters low-power sleep mode.
  * @details Drives the INT pin low and sends the OFF_SCREEN command to the
  * device.
- * @param ctp Pointer to device handler.
+ * @param[in] ctp Pointer to device handler.
  * @return CTP_ERROR_NONE on success, or error code.
  */
 ctp_error_t ctp_enter_sleep(ctp_device_t* const ctp);
@@ -170,7 +170,7 @@ ctp_error_t ctp_enter_sleep(ctp_device_t* const ctp);
  * @brief Exits sleep mode and returns the device to Normal Mode.
  * @details Drives a high-level wake pulse on the INT pin as required by the
  * datasheet.
- * @param ctp Pointer to device handler.
+ * @param[in] ctp Pointer to device handler.
  * @return CTP_ERROR_NONE on success, or error code.
  * @warning this function is blocking for at least 58 milliseconds.
  */
