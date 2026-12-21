@@ -324,7 +324,7 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
     return CTP_ERROR_NONE;
   }
 
-  bool has_new_data = 0;
+  bool has_new_data = false;
   bool has_large_detect = false;
   uint_least8_t touch_point_count = 0;
   err = ctp_read_status(ctp, &has_new_data, &touch_point_count,
@@ -339,9 +339,10 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
 
   // device shifts all active touches down the registers block
   // so one only needs to read the first touch_point_count regs
-  if (touch_point_count != 0) {
-    err = i2c_read_reg(ctp, CTP_REG_TOUCH_DATA, ctp->rx_buf,
-                       touch_point_count * CTP_BYTES_PER_TOUCH);
+  if (touch_point_count != 0U) {
+    err =
+        i2c_read_reg(ctp, CTP_REG_TOUCH_DATA, ctp->rx_buf,
+                     (uint_least8_t)(touch_point_count * CTP_BYTES_PER_TOUCH));
     if (err != CTP_ERROR_NONE) {
       return err;
     }
@@ -368,7 +369,7 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
 
     // make note of the track id that was read
     // this will be used later to clear released touches
-    touch_id_located_record |= (1UL << idx);  // Use 1UL for unsigned long shift
+    touch_id_located_record |= (uint_least16_t)(1UL << idx);
     ctp_touch_t* const slot = &ctp->touch_list.touch[idx];
 
     if (!slot->is_touched) {
@@ -390,7 +391,7 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
   for (uint_least8_t i = 0; i < CTP_MAX_TOUCH_POINTS; i++) {
     ctp_touch_t* const slot = &ctp->touch_list.touch[i];
     // If the ID was not found in the current hardware record, it's a release
-    if ((slot->is_touched) && ((touch_id_located_record & (1UL << i)) == 0)) {
+    if ((slot->is_touched) && ((touch_id_located_record & (1UL << i)) == 0UL)) {
       slot->is_touched = false;
       slot->event = CTP_EVENT_RELEASE;
       *has_change_occurred = true;

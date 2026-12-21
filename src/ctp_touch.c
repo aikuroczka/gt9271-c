@@ -75,7 +75,7 @@ bool is_touch_valid(const ctp_touch_t* const touch,
   if ((touch->size < filter->min_touch_size)) {
     return false;
   }
-  if ((filter->max_touch_size > 0) && (touch->size > filter->max_touch_size)) {
+  if ((filter->max_touch_size > 0U) && (touch->size > filter->max_touch_size)) {
     return false;
   }
 
@@ -93,7 +93,7 @@ bool is_touch_valid(const ctp_touch_t* const touch,
    * to touch the exact top-left pixel consistently, we reject these as invalid.
    */
   if (filter->allow_origin_touches == false) {
-    if ((touch->x == 0) && (touch->y == 0)) {
+    if ((touch->x == 0U) && (touch->y == 0U)) {
       return false;
     }
   }

@@ -261,9 +261,9 @@ ctp_error_t ctp_read_status(const ctp_device_t* const ctp,
     return err;
   }
 
-  *has_new_data = (status & CTP_STATUS_DATA_FLAG) != 0;
+  *has_new_data = (status & CTP_STATUS_DATA_FLAG) != 0U;
   *touch_points = (status & CTP_STATUS_TOUCH_MASK);
-  *large_detect = (status & CTP_STATUS_LARGE_DETECT) ? true : false;
+  *large_detect = ((status & CTP_STATUS_LARGE_DETECT) != 0U);
 
   /* GT9271 Protocol: The status flag must be cleared by writing 0x00 to the
    * register */
@@ -324,16 +324,16 @@ ctp_error_t verify_config_data_chunk(const ctp_device_t* const ctp) {
 
   for (uint_least8_t i = 0; i < CTP_CONFIG_READ_CHUNK_COUNT; i++) {
     uint_least8_t config_read_data[CTP_CONFIG_READ_CHUNK_SIZE] = {0};
-    uint_least8_t start_index = CTP_CONFIG_READ_CHUNK_SIZE * i;
+    uint_least8_t start_index = (uint_least8_t)(CTP_CONFIG_READ_CHUNK_SIZE * i);
     ctp_error_t err =
-        i2c_read_reg(ctp, CTP_REG_CONFIG_DATA + start_index, config_read_data,
-                     CTP_CONFIG_READ_CHUNK_SIZE);
+        i2c_read_reg(ctp, (uint16_t)(CTP_REG_CONFIG_DATA + start_index),
+                     config_read_data, CTP_CONFIG_READ_CHUNK_SIZE);
     if (err != CTP_ERROR_NONE) {
       return err;
     }
 
     for (uint_least8_t j = 0; j < CTP_CONFIG_READ_CHUNK_SIZE; j++) {
-      uint_least8_t index = start_index + j;
+      uint_least8_t index = (uint_least8_t)(start_index + j);
       if ((index == version_index) || (index == fresh_index)) {
         continue;
       }
