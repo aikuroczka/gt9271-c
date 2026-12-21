@@ -90,7 +90,10 @@
 /** @brief Large Area Detection: 1 = Large area touch detected. */
 #define CTP_STATUS_LARGE_DETECT (1U << 6)
 /** @brief Key Event Flag: 1 = A configured touch key was pressed. */
-#define CTP_STATUS_HAVE_KEY (1U << 4)
+
+// retained as comment for future development
+// #define CTP_STATUS_HAVE_KEY (1U << 4)
+
 /** @brief Touch Count Mask: Extracts the number of active touch points (0-10).
  */
 #define CTP_STATUS_TOUCH_MASK (0x0FU)
@@ -123,6 +126,5 @@
 #define CTP_TOUCH_DATA_Y_HIGH_OFFSET (4U)
 #define CTP_TOUCH_DATA_SIZE_LOW_OFFSET (5U)
 #define CTP_TOUCH_DATA_SIZE_HIGH_OFFSET (6U)
-#define CTP_TOUCH_DATA_RESERVED_OFFSET (7U)
 
 #endif  // CTP_REGISTERS_H
