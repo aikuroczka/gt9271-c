@@ -382,6 +382,8 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
       copy_touch(slot, &pt);
       slot->event = CTP_EVENT_MOVE;
       *has_change_occurred = true;
+    } else {
+      // Existing touch within deadband, no event to emit
     }
   }
 
