@@ -105,14 +105,6 @@ ctp_error_t ctp_hal_read_status(const ctp_device_t* const ctp,
                                 bool* const large_detect);
 
 /**
- * @brief Sets the physical state of the RESET pin.
- * @param[in] plat Pointer to platform interface.
- * @param[in] is_in_reset true to pull RESET low (active), false to release.
- */
-void ctp_hal_set_reset_state(const ctp_platform_interface_t* const plat,
-                             const bool is_in_reset);
-
-/**
  * @brief Executes the hardware sequence to set the I2C address.
  * @details Performs the specific timing sequence of RESET and INT pin
  * manipulation required by the GT9271 to select between default (0x5D)

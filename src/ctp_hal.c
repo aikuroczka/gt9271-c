@@ -159,6 +159,18 @@ static bool ctp_hal_has_isr_counter_changed(const ctp_device_t* const ctp) {
   return true;
 }
 
+/**
+ * @brief Sets the physical state of the RESET pin.
+ * @param[in] plat Pointer to platform interface.
+ * @param[in] is_in_reset true to pull RESET low (active), false to release.
+ */
+static void ctp_hal_set_reset_state(const ctp_platform_interface_t* const plat,
+                                    const bool is_in_reset) {
+  /* Reset pin is active low: true (in reset) -> LOW, false (out of reset) ->
+   * HIGH */
+  plat->gpio_write(plat->pin_reset, !is_in_reset);
+}
+
 bool ctp_hal_is_config_crc_valid(const uint_least8_t* const config_array,
                                  const uint_least8_t config_array_len) {
   if ((config_array == NULL) || (config_array_len < 2U)) {
@@ -277,13 +289,6 @@ ctp_error_t ctp_hal_read_status(const ctp_device_t* const ctp,
   }
 
   return CTP_ERROR_NONE;
-}
-
-void ctp_hal_set_reset_state(const ctp_platform_interface_t* const plat,
-                             const bool is_in_reset) {
-  /* Reset pin is active low: true (in reset) -> LOW, false (out of reset) ->
-   * HIGH */
-  plat->gpio_write(plat->pin_reset, !is_in_reset);
 }
 
 void ctp_hal_set_i2c_address(ctp_device_t* const ctp,
