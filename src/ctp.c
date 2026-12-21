@@ -447,7 +447,7 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
     return CTP_ERROR_HANDLER_IS_NULL;
   }
   if (config == NULL) {
-    return CTP_ERROR_CONFIG_INVALID;
+    return CTP_ERROR_CONFIG_IS_NULL;
   }
   if (config->plat == NULL) {
     return CTP_ERROR_PLAT_IS_NULL;
