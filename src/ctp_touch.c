@@ -89,6 +89,10 @@ bool ctp_touch_is_valid(const ctp_touch_t* const touch,
 
 bool ctp_touch_are_equal(const ctp_touch_t* const a, const ctp_touch_t* const b,
                          const ctp_touch_filter_t* const filter) {
+  if (a == b) {
+    return true;
+  }
+
   if (a->track_id != b->track_id) {
     return false;
   }
