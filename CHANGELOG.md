@@ -1,3 +1,36 @@
+## 1.0.1 (2026-12-22)
+
+### Feat
+
+- **core**: ctp->max_touch_points now also performs zero checks and reasoning documentation added
+- **core**: addition of simple pointer equal check for touch equality check
+
+### Fix
+
+- **api**: reinitializing an already initialized device now correctly resets the handler state
+- **core**: ISR triggers that had small chance of occurring between isr check and clear are no longer lost
+- **api**: fixed return when providing null config
+
+### Refactor
+
+- **core**: removal of redundant checks in ctp_touch
+- **core**: removal of unused includes
+- **core**: corrected uint used for setting boolean value
+- **core**: removal of redundant checks in ctp_hal
+- **core**: addition of compiler check for chunked write variables
+- **core**: explicit standard lib includes
+- **core**: added explicit stdbool include
+- **core**: check config checksum functions remove len check, already validated on API entry
+- **core**: isr to reg update delay given explicit define
+- **core**: enhanced naming for isr interaction functions for accuracy
+- **core**: Removed unused macros MISRA Rule 2.5
+- **core**: precendence of operators made explicit for ternary operations MISRA Rule 12.1
+- **core**: defines get parenthesis and suffix as standard practice
+- **core**: removed external linkage for non-externally addressed function MISRA Rule 8.7
+- **core**: each translation unit now has proper namespaced naming for all functions MISRA Rule 5.9
+- **core**: matching width and essential type, MISRA Rule 10.3 & 10.4
+- **core**: missing terminating `else`, MISRA Rule 15.7
+
 ## 1.0.0 (2026-12-13)
 
 ### Feat
