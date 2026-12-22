@@ -64,6 +64,8 @@
 #define CTP_SLEEP_ENTER_PULSE_US (2000UL)
 #define CTP_SLEEP_WAKE_PULSE_US (5000UL)
 #define CTP_WAKE_DELAY_BEFORE_USABLE_US (58000UL)
+/** Time between ISR trigger and guaranteed register update */
+#define CTP_ISR_SYNC_DELAY_US (50U)
 
 _Static_assert(
     (CTP_REG_CONFIG_FRESH - CTP_REG_CONFIG_DATA + 1U) ==
@@ -242,7 +244,7 @@ bool ctp_hal_isr_consume_event(ctp_device_t* const ctp) {
 
   /* Hardware Sync: Give the GT9271 time to update internal registers after INT
    * pulse */
-  ctp->config->plat->delay_usec(50);
+  ctp->config->plat->delay_usec(CTP_ISR_SYNC_DELAY_US);
   return true;
 }
 
