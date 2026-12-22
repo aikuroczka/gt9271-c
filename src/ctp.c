@@ -354,9 +354,18 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
   uint_least16_t touch_id_located_record = 0;
   const uint16_t max_x = ctp->width;
   const uint16_t max_y = ctp->height;
-  const uint_least8_t max_touch = (ctp->max_touch_points > CTP_MAX_TOUCH_POINTS)
-                                      ? CTP_MAX_TOUCH_POINTS
-                                      : ctp->max_touch_points;
+
+  /*
+   * ctp->max_touch_points is already validated in
+   * ctp_set_number_of_touch_points This checks remains as a defensive layer in
+   * the case the user manually adjusted the touch points via the handler
+   */
+  const uint_least8_t max_touch =
+      ((ctp->max_touch_points == 0U) ||
+       (ctp->max_touch_points > CTP_MAX_TOUCH_POINTS))
+          ? CTP_MAX_TOUCH_POINTS
+          : ctp->max_touch_points;
+
   for (uint_least8_t i = 0; i < touch_point_count; i++) {
     ctp_touch_t pt;
     ctp_hal_parse_data_into_touch(&pt, &ctp->rx_buf[i * CTP_BYTES_PER_TOUCH]);
