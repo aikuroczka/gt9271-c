@@ -34,6 +34,7 @@
 #define CTP_HAL_H
 
 #include <gt9271/ctp_types.h>
+#include <stdbool.h>
 #include <stdint.h>
 
 /**
