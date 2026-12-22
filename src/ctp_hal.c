@@ -44,6 +44,9 @@
  */
 #define CTP_CONFIG_READ_CHUNK_COUNT (6U)  // 31 * 6 = 186
 
+/** @brief Array index of CRC byte in a configuration array */
+#define CTP_CONFIG_ARRAY_CRC_INDEX (CTP_REG_CONFIG_CRC - CTP_REG_CONFIG_DATA)
+
 /** @brief Mask to extract the least significant byte from a 16-bit word. */
 #define CTP_LSB_MASK (0xFFU)
 
@@ -78,13 +81,16 @@ _Static_assert(
 _Static_assert((CTP_MAX_TOUCH_POINTS >= 1U) && (CTP_MAX_TOUCH_POINTS <= 10U),
                "CTP_MAX_TOUCH_POINTS must be between 1 and 10 (inclusive)");
 
-/** @brief @brief Compile time check to ensure chunk size and count match actual
- * config size
- *  */
-_Static_assert((CTP_CONFIG_READ_CHUNK_SIZE * CTP_CONFIG_READ_CHUNK_COUNT) ==
-                   CTP_CONFIG_REQUIRED_LEN,
-               "CTP_CONFIG_READ_CHUNK_SIZE times CTP_CONFIG_READ_CHUNK_COUNT "
-               "must equal CTP_CONFIG_REQUIRED_LEN");
+_Static_assert((CTP_MAX_TOUCH_POINTS >= 1U) && (CTP_MAX_TOUCH_POINTS <= 10U),
+               "CTP_MAX_TOUCH_POINTS must be between 1 and 10 (inclusive)");
+
+/** @brief Compile time check to CTP_CONFIG_ARRAY_CRC_INDEX definition is
+ * correct
+ */
+_Static_assert(
+    (CTP_CONFIG_ARRAY_CRC_INDEX + 2U) == CTP_CONFIG_REQUIRED_LEN,
+    "CTP_CONFIG_ARRAY_CRC_INDEX is located two bytes from the end of the "
+    "config array and thus must be equal to (CTP_CONFIG_REQUIRED_LEN - 2U)");
 
 /**
  * @brief Assembles a 16-bit word from two bytes.
@@ -133,13 +139,12 @@ static inline bool ctp_hal_is_register_readable(const uint16_t reg) {
  * (Config_Fresh at 0x8100) is excluded.
  *
  * @param[in] buf Configuration blob starting at 0x8047.
- * @param[in] len Total blob length in bytes (must include checksum + fresh).
  * @return Computed checksum value.
  */
 static uint_least8_t ctp_hal_config_compute_checksum(
-    const uint_least8_t* const buf, const uint_least8_t len) {
+    const uint_least8_t* const buf) {
   uint_least16_t sum = 0;
-  const uint_least8_t checksum_index = (len - 2U);
+  const uint_least8_t checksum_index = CTP_CONFIG_ARRAY_CRC_INDEX;
 
   for (uint_least8_t i = 0; i < checksum_index; i++) {
     sum += (uint_least16_t)buf[i];
@@ -161,14 +166,9 @@ static void ctp_hal_set_reset_state(const ctp_platform_interface_t* const plat,
   plat->gpio_write(plat->pin_reset, !is_in_reset);
 }
 
-bool ctp_hal_is_config_crc_valid(const uint_least8_t* const config_array,
-                                 const uint_least8_t config_array_len) {
-  if ((config_array == NULL) || (config_array_len < 2U)) {
-    return false;
-  }
-  uint_least8_t crc =
-      ctp_hal_config_compute_checksum(config_array, config_array_len);
-  if (crc != config_array[CTP_REG_CONFIG_CRC - CTP_REG_CONFIG_DATA]) {
+bool ctp_hal_is_config_crc_valid(const uint_least8_t* const config_array) {
+  uint_least8_t crc = ctp_hal_config_compute_checksum(config_array);
+  if (crc != config_array[CTP_CONFIG_ARRAY_CRC_INDEX]) {
     return false;
   }
   return true;

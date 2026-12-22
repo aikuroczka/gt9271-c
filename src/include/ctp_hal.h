@@ -18,9 +18,16 @@
  * @file ctp_hal.h
  * @brief Internal Hardware Abstraction Layer (HAL) for GT9271.
  * @details This header defines the internal helper functions that bridge the
- * gap between the public API and the platform-specific callbacks. These
- * functions handle the specific I2C protocol requirements of the GT9271, such
- * as register address formatting and status flag management.
+ * gap between the public API and the platform-specific callbacks.
+ * These functions handle the specific I2C protocol requirements of the GT9271,
+ * such as register address formatting and status flag management.
+ *
+ * @note Validation policy: ctp handles and their stored member pointers are
+ * validated once at the public API boundary (validate_state /
+ * validate_plat) and are not re-checked here. Arguments that are
+ * addresses of locals, array elements, or struct members are non-NULL
+ * by construction and carry no NULL precondition. Only semantically
+ * optional values (e.g. isr_counter) are checked at point of use.
  */
 
 #ifndef CTP_HAL_H
@@ -132,23 +139,18 @@ void ctp_hal_set_i2c_address(ctp_device_t* const ctp,
  * blob is internally consistent before writing it to the device. It does not
  * verify that the device accepted or stored the configuration correctly.
  *
- * The checksum covers indices 0 through (len - 3), excluding both the
- * checksum byte itself (at index len - 2) and the Config_Fresh byte (at
- * index len - 1).
+ * The checksum covers indices 0 through CTP_CONFIG_ARRAY_CRC_INDEX - 1
+ * (register range 0x8047-0x80FE), excluding the checksum byte at
+ * CTP_CONFIG_ARRAY_CRC_INDEX and the Config_Fresh byte immediately after it.
  *
- * @param[in] config_array Pointer to the configuration blob starting at
- *                         register 0x8047.
- * @param[in] config_array_len Total length of the blob in bytes. Must be
- *                             CTP_CONFIG_REQUIRED_LEN (186) for the default
- *                             configuration.
+ * @param[in] config_array Pointer to the configuration blob of length
+ * CTP_CONFIG_REQUIRED_LEN (186); guaranteed by ctp_initialize().
  * @return true if the computed checksum matches the stored checksum byte;
  *         false otherwise.
- *
  * @note A false result indicates the blob is corrupted or was generated with
  *       an incorrect checksum. Do not write an invalid blob to the device.
  */
-bool ctp_hal_is_config_crc_valid(const uint_least8_t* const config_array,
-                                 const uint_least8_t config_array_len);
+bool ctp_hal_is_config_crc_valid(const uint_least8_t* const config_array);
 
 /**
  * @brief Verifies that the configuration was correctly written to the device.
