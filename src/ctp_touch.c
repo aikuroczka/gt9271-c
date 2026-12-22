@@ -30,10 +30,6 @@ static inline uint16_t u16_abs_diff(const uint16_t a, const uint16_t b) {
 }
 
 void ctp_touch_clear(ctp_touch_t* const touch) {
-  if (touch == NULL) {
-    return;
-  }
-
   touch->track_id = 0;
   touch->x = 0;
   touch->y = 0;
@@ -43,10 +39,6 @@ void ctp_touch_clear(ctp_touch_t* const touch) {
 }
 
 void ctp_touch_list_clear(ctp_touch_list_t* const touch_list) {
-  if (touch_list == NULL) {
-    return;
-  }
-
   for (uint_least8_t i = 0; i < CTP_MAX_TOUCH_POINTS; i++) {
     ctp_touch_clear(&touch_list->touch[i]);
   }
@@ -58,10 +50,6 @@ void ctp_touch_list_clear(ctp_touch_list_t* const touch_list) {
 bool ctp_touch_is_valid(const ctp_touch_t* const touch,
                         const ctp_touch_filter_t* const filter,
                         const uint16_t max_x, const uint16_t max_y) {
-  if ((touch == NULL) || (filter == NULL)) {
-    return false;
-  }
-
   /* IDs must be within the range of our allocated slot array */
   if (touch->track_id >= CTP_MAX_TOUCH_POINTS) {
     return false;
