@@ -383,18 +383,12 @@ void ctp_hal_parse_data_into_touch(ctp_touch_t* const touch,
 }
 
 void ctp_hal_prepare_for_sleep(const ctp_platform_interface_t* const plat) {
-  if (plat == NULL) {
-    return;
-  }
   plat->gpio_set_output(plat->pin_int);
   plat->gpio_write(plat->pin_int, false);
   plat->delay_usec(CTP_SLEEP_ENTER_PULSE_US);
 }
 
 void ctp_hal_wake_from_sleep(const ctp_platform_interface_t* const plat) {
-  if (plat == NULL) {
-    return;
-  }
   plat->gpio_set_output(plat->pin_int);
   plat->gpio_write(plat->pin_int, true);
   plat->delay_usec(CTP_SLEEP_WAKE_PULSE_US);
