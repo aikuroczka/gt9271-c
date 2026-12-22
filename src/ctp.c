@@ -455,6 +455,8 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
   if (ctp == NULL) {
     return CTP_ERROR_HANDLER_IS_NULL;
   }
+  ctp->state = CTP_DEVICE_STATE_UNINITIALIZED;
+
   if (config == NULL) {
     return CTP_ERROR_CONFIG_IS_NULL;
   }
