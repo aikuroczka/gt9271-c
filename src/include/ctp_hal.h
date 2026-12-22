@@ -23,11 +23,10 @@
  * such as register address formatting and status flag management.
  *
  * @note Validation policy: ctp handles and their stored member pointers are
- * validated once at the public API boundary (validate_state /
- * validate_plat) and are not re-checked here. Arguments that are
- * addresses of locals, array elements, or struct members are non-NULL
- * by construction and carry no NULL precondition. Only semantically
- * optional values (e.g. isr_counter) are checked at point of use.
+ * validated once at the public API's state validator and are not re-checked
+ * here. Arguments that are addresses of locals, array elements, or struct
+ * members are non-NULL by construction and carry no NULL precondition. Only
+ * semantically optional values (e.g. isr_counter) are checked at point of use.
  */
 
 #ifndef CTP_HAL_H
@@ -44,7 +43,8 @@
  *
  * @param[in] ctp Pointer to device context.
  * @param[in] reg The 16-bit register address to read from.
- * @param[out] data Buffer to store the received bytes.
+ * @param[out] data Buffer to store the received bytes; must reference at
+ *                  least len writable bytes.
  * @param[in] len Number of bytes to read.
  * @return CTP_ERROR_NONE on success, otherwise error code
  */
@@ -59,7 +59,8 @@ ctp_error_t ctp_hal_i2c_read_reg(const ctp_device_t* const ctp,
  *
  * @param[in] ctp Pointer to device context.
  * @param[in] reg The 16-bit register address to write to.
- * @param[in] data Buffer containing the data to be written.
+ * @param[in] data Buffer containing the data to be written; must reference at
+ *                  least len readable bytes.
  * @param[in] len Length of the data buffer.
  * @return CTP_ERROR_NONE on success, otherwise error code
  */
@@ -70,33 +71,36 @@ ctp_error_t ctp_hal_i2c_write_reg(const ctp_device_t* const ctp,
 
 /**
  * @brief Syncs user-provided ISR counter to the internal counter
- * @param ctp Pointer to device context.
+ * @param[in] ctp Pointer to device context.
  */
 void ctp_hal_isr_sync(ctp_device_t* const ctp);
 
 /**
- * @brief High-level check for an ISR event including synchronization delay.
- * @details This function checks for an ISR event, syncs it with internal
- * counter, and applies the required hardware synchronization delay (50us) to
- * ensure registers are updated.
- * @return true if a valid interrupt occurred or if no interrupt was set; false
+ * @brief Consumes a pending ISR event and applies the hardware sync delay.
+ *
+ * @details Reads the external ISR counter. If it differs from the cached
+ * value, caches the observed value and delays for CTP_ISR_SYNC_DELAY_US.
+ * If isr_counter is NULL, polling mode is assumed and true is returned.
+ *
+ * @param[in,out] ctp Device context.
+ * @return true if new data may be available or if isr_counter is NULL; false
  * otherwise.
- * @note Multiple ISR events between polls will count as one event. The GT9271
- * only holds the latest cordinates so this is acceptable and mitagated with a
- * reasonable polling rate
+ *
+ * @note Multiple ISR events between polls consume as one event. The GT9271
+ * holds only the latest coordinates, so a reasonable polling rate is required.
  */
 bool ctp_hal_isr_consume_event(ctp_device_t* const ctp);
 
 /**
- * @brief Helper to read a 16-bit word from a register.
+ * @brief Helper to read a uint16 from two uint8 registers.
  * @param[in] ctp Pointer to device context.
  * @param[in] reg The 16-bit register address.
- * @param[out] ret_word Pointer to store the resulting 16-bit value.
+ * @param[out] ret_value Pointer to store the resulting 16-bit value.
  * @return CTP_ERROR_NONE on success, otherwise error code
  */
 ctp_error_t ctp_hal_get_two_byte_reg_data(const ctp_device_t* const ctp,
                                           const uint16_t reg,
-                                          uint16_t* const ret_word);
+                                          uint16_t* const ret_value);
 
 /**
  * @brief Reads the device status register and clears the data flag.
@@ -123,7 +127,7 @@ ctp_error_t ctp_hal_read_status(const ctp_device_t* const ctp,
  *
  * @param[in] ctp Pointer to device context. Pointers must already be checked.
  * @param[in] use_alt_address true for 0x14, false for 0x5D.
- * @note should only be called once during initilization after pointer checks
+ * @pre Should only be called once during initialization after pointer checks
  */
 void ctp_hal_set_i2c_address(ctp_device_t* const ctp,
                              const bool use_alt_address);
@@ -155,8 +159,10 @@ bool ctp_hal_is_config_crc_valid(const uint_least8_t* const config_array);
 
 /**
  * @brief Verifies that the configuration was correctly written to the device.
- * @details Reads most of the config memory and compares it against
- * the local config array to ensure communication integrity.
+ * @details Reads the configuration block back from the device in
+ * chunks and compares it against the local array. The version byte (index 0)
+ * and the Config_Fresh byte (last index) are skipped, as these may legitimately
+ * differ after a config write.
  *
  * @param[in] ctp Pointer to device context.
  * @return CTP_ERROR_NONE if data matches; otherwise error code
@@ -175,23 +181,24 @@ ctp_error_t ctp_hal_send_config(const ctp_device_t* const ctp);
  * @details Extracts track ID, X/Y coordinates, and size from the 8-byte
  * hardware record format.
  *
- * @param[out] touch Pointer to the structure to be populated.
- * @param[in] data Pointer to the raw byte array read from the device.
+ * @param[out] touch Structure to be populated.
+ * @param[in] data Raw byte array read from the device; must reference at
+ *                 least CTP_BYTES_PER_TOUCH readable bytes.
  */
 void ctp_hal_parse_data_into_touch(ctp_touch_t* const touch,
                                    const uint_least8_t* const data);
 
 /**
  * @brief Prepares the hardware for sleep mode by driving the INT pin low.
- * @param plat Pointer to platform interface.
+ * @param[in] plat Pointer to platform interface.
  */
 void ctp_hal_prepare_for_sleep(const ctp_platform_interface_t* const plat);
 
 /**
  * @brief Wakes the device from sleep mode by pulsing the INT pin high.
- * @param plat Pointer to platform interface.
- * @note blocks operation for about 58 milliseconds. This is required as the
- * ctp can not accept any actions until it has had sufficienct time to wake.
+ * @param[in] plat Pointer to platform interface.
+ * @warning This function blocks for approximately 63 milliseconds: a 5 ms
+ * wake pulse followed by the 58 ms post-wake usable delay.
  */
 void ctp_hal_wake_from_sleep(const ctp_platform_interface_t* const plat);
 

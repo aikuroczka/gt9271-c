@@ -165,15 +165,16 @@ typedef struct ctp_touch_filter_t {
   uint16_t size_change_threshold;
 
   /**
-   * @brief Disabled filter for implausible origin touches. False does not allow
+   * @brief Filter for implausible origin touches. False does not allow
    * touches at (0,0) which would be a common potential noise generated touch
    * point. True allows touches at the origin.
    */
   bool allow_origin_touches;
 
   /**
-   * @brief Disabled filter for touches whose points exceed the dimensions of
-   * the screen bounds as derived from device settings.
+   * @brief Filter for touches outside the configured screen bounds. False
+   * rejects touches whose X or Y coordinate exceeds the device resolution.
+   * True allows out-of-bounds touches.
    */
   bool allow_exceed_bounds_touches;
 } ctp_touch_filter_t;

@@ -25,6 +25,13 @@
  * @note     This driver assumes the GT9271 assigns dense, zero-based track IDs
  *  (0 .. touch_count-1) and uses them directly as slot indices. Verified
  *  empirically against Rev.00 silicon; not guaranteed by the datasheet.
+ *
+ * @note Validation policy: ctp handles and their stored member pointers are
+ * validated once at the public API boundary (validate_state /
+ * validate_plat) and are not re-checked here. Arguments that are
+ * addresses of locals, array elements, or struct members are non-NULL
+ * by construction and carry no NULL precondition. Only semantically
+ * optional values are checked at point of use.
  */
 
 #ifndef CTP_TOUCH_H
@@ -48,7 +55,7 @@ void ctp_touch_clear(ctp_touch_t* const touch);
  * @brief Clears the entire list of touch points and resets the active count.
  *
  * Iterates through the full capacity of the touch list and calls
- * ctp_clear_touch() on every slot. This ensures no stale data remains from
+ * @ref ctp_touch_clear() on every slot. This ensures no stale data remains from
  * previous sessions.
  *
  * @param[out] touch_list Pointer to the touch list structure to be cleared.
@@ -79,14 +86,12 @@ bool ctp_touch_is_valid(const ctp_touch_t* const touch,
                         const uint16_t max_x, const uint16_t max_y);
 
 /**
- * @brief Determines if two touch points are identical in value and identity.
+ * @brief Determines whether two touch points are equivalent within deadbands.
  *
- * Used to detect movement or size changes between polling cycles. A touch is
- * considered equal only if the track ID, X coordinate, Y coordinate, and
- * touch size are all identical. X and Y will be considered the same if the
- * delta is less than or equal to movement_threshold set by the filter. Size
- * will be considered the same if the delta is less then the size threshold set
- * in the filter.
+ * Used to detect movement or size changes between polling cycles.
+ * A touch is considered equal when the track ID matches and the X, Y, and size
+ * deltas all fall within the filter's deadbands. X and Y use
+ * touch_movement_threshold; size uses size_change_threshold.
  *
  * @param[in] a Pointer to the first touch point (usually the cached state).
  * @param[in] b Pointer to the second touch point (usually the new hardware

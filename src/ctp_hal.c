@@ -36,13 +36,15 @@
 #define CTP_I2C_ADDR_ALT (0x14U)      ///< Alternative 7-bit address
 
 /* Configuration verification constants */
-/** @brief Size of read chunks of config for RAW check to reduce stack use */
-#define CTP_CONFIG_READ_CHUNK_SIZE (31U)  // biggest common multiple of 186
+/** @brief Chunk size used to read back the configuration block. 31 * 6 = 186.
+ */
+#define CTP_CONFIG_READ_CHUNK_SIZE (31U)
 
 /** @brief Number of chunks to read for RAW check
  * @note CTP_CONFIG_READ_CHUNK_SIZE * CTP_CONFIG_READ_CHUNK_COUNT must equal 186
+ * 31 * 6 = 186
  */
-#define CTP_CONFIG_READ_CHUNK_COUNT (6U)  // 31 * 6 = 186
+#define CTP_CONFIG_READ_CHUNK_COUNT (6U)
 
 /** @brief Array index of CRC byte in a configuration array */
 #define CTP_CONFIG_ARRAY_CRC_INDEX (CTP_REG_CONFIG_CRC - CTP_REG_CONFIG_DATA)
@@ -70,23 +72,20 @@
 /** Time between ISR trigger and guaranteed register update */
 #define CTP_ISR_SYNC_DELAY_US (50U)
 
+/** @brief Compile-time validation of CTP_REG_CONFIG_FRESH is in expected
+ * position. */
 _Static_assert(
     (CTP_REG_CONFIG_FRESH - CTP_REG_CONFIG_DATA + 1U) ==
         CTP_CONFIG_REQUIRED_LEN,
     "public config length constant disagrees with private register span");
 
-/** @brief Compile-time validation of CTP_MAX_TOUCH_POINTS bounds.
- * @details Ensures the value is within the valid range for the GT9271.
- */
+/** @brief Compile-time validation of CTP_MAX_TOUCH_POINTS bound to ensure it is
+ * within the valid range for the GT9271. */
 _Static_assert((CTP_MAX_TOUCH_POINTS >= 1U) && (CTP_MAX_TOUCH_POINTS <= 10U),
                "CTP_MAX_TOUCH_POINTS must be between 1 and 10 (inclusive)");
 
-_Static_assert((CTP_MAX_TOUCH_POINTS >= 1U) && (CTP_MAX_TOUCH_POINTS <= 10U),
-               "CTP_MAX_TOUCH_POINTS must be between 1 and 10 (inclusive)");
-
-/** @brief Compile time check to CTP_CONFIG_ARRAY_CRC_INDEX definition is
- * correct
- */
+/** @brief Compile-time check to CTP_CONFIG_ARRAY_CRC_INDEX definition is
+ * correct */
 _Static_assert(
     (CTP_CONFIG_ARRAY_CRC_INDEX + 2U) == CTP_CONFIG_REQUIRED_LEN,
     "CTP_CONFIG_ARRAY_CRC_INDEX is located two bytes from the end of the "
@@ -250,14 +249,14 @@ bool ctp_hal_isr_consume_event(ctp_device_t* const ctp) {
 
 ctp_error_t ctp_hal_get_two_byte_reg_data(const ctp_device_t* const ctp,
                                           const uint16_t reg,
-                                          uint16_t* const ret_word) {
+                                          uint16_t* const ret_value) {
   uint_least8_t bytes_lsb_first[2] = {0};
   ctp_error_t err = ctp_hal_i2c_read_reg(ctp, reg, bytes_lsb_first, 2);
   if (err != CTP_ERROR_NONE) {
     return err;
   }
 
-  *ret_word = ctp_hal_bytes_to_uint16(bytes_lsb_first[1], bytes_lsb_first[0]);
+  *ret_value = ctp_hal_bytes_to_uint16(bytes_lsb_first[1], bytes_lsb_first[0]);
   return CTP_ERROR_NONE;
 }
 
@@ -316,7 +315,7 @@ void ctp_hal_set_i2c_address(ctp_device_t* const ctp,
 
   ctp->i2c_addr = use_alt_address ? CTP_I2C_ADDR_ALT : CTP_I2C_ADDR_DEFAULT;
 
-  // wait for calibration, already waitng T3, do rest of T6
+  // wait for calibration, already waiting T3, do rest of T6
   plat->delay_usec(CTP_T6_MINUS_T3_USEC);
 }
 
