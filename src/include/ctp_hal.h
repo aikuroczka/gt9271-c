@@ -64,7 +64,7 @@ ctp_error_t ctp_hal_i2c_write_reg(const ctp_device_t* const ctp,
  * @brief Syncs user-provided ISR counter to the internal counter
  * @param ctp Pointer to device context.
  */
-void ctp_hal_isr_clear(ctp_device_t* const ctp);
+void ctp_hal_isr_sync(ctp_device_t* const ctp);
 
 /**
  * @brief High-level check for an ISR event including synchronization delay.
@@ -73,8 +73,11 @@ void ctp_hal_isr_clear(ctp_device_t* const ctp);
  * ensure registers are updated.
  * @return true if a valid interrupt occurred or if no interrupt was set; false
  * otherwise.
+ * @note Multiple ISR events between polls will count as one event. The GT9271
+ * only holds the latest cordinates so this is acceptable and mitagated with a
+ * reasonable polling rate
  */
-bool ctp_hal_has_isr_event(ctp_device_t* const ctp);
+bool ctp_hal_isr_consume_event(ctp_device_t* const ctp);
 
 /**
  * @brief Helper to read a 16-bit word from a register.

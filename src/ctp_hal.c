@@ -215,7 +215,7 @@ ctp_error_t ctp_hal_i2c_write_reg(const ctp_device_t* const ctp,
   return (is_success == false) ? CTP_ERROR_I2C : CTP_ERROR_NONE;
 }
 
-void ctp_hal_isr_clear(ctp_device_t* const ctp) {
+void ctp_hal_isr_sync(ctp_device_t* const ctp) {
   if (ctp->config->isr_counter == NULL) {
     return;
   }
@@ -223,7 +223,7 @@ void ctp_hal_isr_clear(ctp_device_t* const ctp) {
   ctp->last_isr_count = counter;
 }
 
-bool ctp_hal_has_isr_event(ctp_device_t* const ctp) {
+bool ctp_hal_isr_consume_event(ctp_device_t* const ctp) {
   // if ISR flag is not configured, we default to polling mode
   if (ctp->config->isr_counter == NULL) {
     return true;
@@ -234,7 +234,7 @@ bool ctp_hal_has_isr_event(ctp_device_t* const ctp) {
     return false;
   }
   /*
-   * Do not call ctp_hal_isr_clear here as there is a small chance the counter
+   * Do not call ctp_hal_isr_sync here as there is a small chance the counter
    * has incremented since last read. The counter cache must be set to the first
    * read value to ensure we do not potentially miss any interrupts.
    */

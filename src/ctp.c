@@ -321,7 +321,7 @@ ctp_error_t ctp_check_for_change(ctp_device_t* const ctp,
     return CTP_ERROR_EVENTS_PENDING;
   }
 
-  if (ctp_hal_has_isr_event(ctp) == false) {
+  if (ctp_hal_isr_consume_event(ctp) == false) {
     return CTP_ERROR_NONE;
   }
 
@@ -433,7 +433,7 @@ ctp_error_t ctp_exit_sleep(ctp_device_t* const ctp) {
 
   // clear stale states from previous session
   ctp_touch_list_clear(&ctp->touch_list);
-  ctp_hal_isr_clear(ctp);
+  ctp_hal_isr_sync(ctp);
   ctp->event_iterator_idx = 0;
   ctp->are_events_pending = false;
   ctp->state = CTP_DEVICE_STATE_READY;
@@ -464,8 +464,7 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
       return CTP_ERROR_CONFIG_INVALID;
     }
 
-    if (ctp_hal_is_config_crc_valid(config->config_array,
-                                    config->config_array_length) == false) {
+    if (ctp_hal_is_config_crc_valid(config->config_array) == false) {
       return CTP_ERROR_CONFIG_INVALID;
     }
   }
@@ -511,7 +510,7 @@ ctp_error_t ctp_initialize(ctp_device_t* const ctp,
   ctp->height = y_cord_res;
 
   ctp_touch_list_clear(&ctp->touch_list);
-  ctp_hal_isr_clear(ctp);
+  ctp_hal_isr_sync(ctp);
   ctp->state = CTP_DEVICE_STATE_READY;
   ctp->event_iterator_idx = 0;
   ctp->are_events_pending = false;
