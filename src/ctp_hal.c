@@ -91,6 +91,14 @@ _Static_assert(
     "CTP_CONFIG_ARRAY_CRC_INDEX is located two bytes from the end of the "
     "config array and thus must be equal to (CTP_CONFIG_REQUIRED_LEN - 2U)");
 
+/** @brief Compile-time check for CTP_CONFIG_READ_CHUNK_SIZE and
+ * CTP_CONFIG_READ_CHUNK_COUNT to ensure they equal CTP_CONFIG_REQUIRED_LEN
+ */
+_Static_assert((CTP_CONFIG_READ_CHUNK_SIZE * CTP_CONFIG_READ_CHUNK_COUNT) ==
+                   CTP_CONFIG_REQUIRED_LEN,
+               "CTP_CONFIG_READ_CHUNK_SIZE * CTP_CONFIG_READ_CHUNK_COUNT must "
+               "equal CTP_CONFIG_REQUIRED_LEN");
+
 /**
  * @brief Assembles a 16-bit word from two bytes.
  * @note GT9271 uses Little-Endian format for multi-byte register data.
