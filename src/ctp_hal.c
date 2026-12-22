@@ -314,7 +314,7 @@ void ctp_hal_set_i2c_address(ctp_device_t* const ctp,
 
   // T5 > 5ms
   plat->delay_usec(CTP_T5_USEC);
-  plat->gpio_write(plat->pin_int, 0);
+  plat->gpio_write(plat->pin_int, false);
 
   /* Restore INT pin to input mode for interrupt sensing */
   // T3 > 50ms
