@@ -159,8 +159,8 @@ ctp_error_t ctp_get_vendor_id(const ctp_device_t* const ctp,
 
 /**
  * @brief Enters low-power sleep mode.
- * @details Drives the INT pin low and sends the OFF_SCREEN command to the
- * device.
+ * @details Drives the INT pin low, sends the OFF_SCREEN command to the
+ * device, then restores INT to input
  * @param[in] ctp Pointer to device handler.
  * @return CTP_ERROR_NONE on success, or error code.
  */
