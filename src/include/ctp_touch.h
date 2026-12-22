@@ -61,12 +61,12 @@ void ctp_touch_list_clear(ctp_touch_list_t* const touch_list);
  *
  * This function acts as a software noise filter. It rejects points that:
  * 1. Have a track ID outside the supported range.
- * 2. Have a size smaller than what filter settings permits
- * 3. Fall outside the defined screen boundaries (min_x, max_x) unless filter
- * settings allow out of bounds touches
+ * 2. Have a size smaller than what filter settings permits.
+ * 3. Fall outside the defined screen boundaries (max_x, max_y) unless filter
+ * settings allow out of bounds touches.
  * 4. Report coordinates at exactly (0,0), which is a common failure mode for
  *    noise-induced "ghost touches" on this hardware unless filter settings
- * allows origin touches
+ * allow origin touches
  *
  * @param[in] touch Pointer to the touch point to validate.
  * @param[in] filter Pointer to the software filter params

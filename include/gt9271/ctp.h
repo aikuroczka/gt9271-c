@@ -52,9 +52,9 @@ extern "C" {
  * config array.
  * @return CTP_ERROR_NONE on success, or a specific error code on failure.
  * @post The device is initialized and ready for polling.
- * @note Failure to initialize may leave the hardware in a partially initilized
+ * @note Failure to initialize may leave the hardware in a partially initialized
  * state. This function will reset that state and try again. The user must retry
- * this function untill success.
+ * this function until success.
  * @warning This function is blocking for approx. 250 milliseconds. Take any
  * active watchdogs or other processes into consideration.
  */

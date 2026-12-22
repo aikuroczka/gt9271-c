@@ -70,7 +70,7 @@ typedef bool (*ctp_i2c_write_t)(const uint_least8_t addr,
 
 /**
  * @brief I2C Read: Sends a header (reg address) as write function and then
- * performes a read for the defined length
+ * performs a read for the defined length
  *
  * The implementation should consist of the following:
  * START -> ADDR + W -> send reg_buf_len bytes from TX_REG_BUF -> REPEAT START
