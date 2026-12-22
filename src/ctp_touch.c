@@ -25,8 +25,6 @@
 
 #include "include/ctp_touch.h"
 
-#include <stddef.h>
-
 static inline uint16_t u16_abs_diff(const uint16_t a, const uint16_t b) {
   return (a > b) ? (a - b) : (b - a);
 }
