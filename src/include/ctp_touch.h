@@ -38,6 +38,8 @@
 #define CTP_TOUCH_H
 
 #include <gt9271/ctp_types.h>
+#include <stdbool.h>
+#include <stdint.h>
 
 /**
  * @brief Resets a single touch point to its default, inactive state.
